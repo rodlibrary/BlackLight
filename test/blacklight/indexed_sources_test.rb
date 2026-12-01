@@ -63,12 +63,12 @@ class IndexedSourcesTest < Minitest::Test
   end
 
   def test_systems_follow_the_locale_order_and_skip_unknown_sources
-    names = IndexedSources.systems(%w[archiveit preservica mystery museumplus]).map { |s| s[:name] }
-    assert_equal ['Preservica', 'MuseumPlus', 'Archive-It'], names
+    names = IndexedSources.systems(%w[archiveit preservica mystery museumplus archivesspace]).map { |s| s[:name] }
+    assert_equal ['Preservica', 'ArchivesSpace', 'MuseumPlus', 'Archive-It'], names
   end
 
   def test_every_system_has_a_name_link_and_text
-    IndexedSources.systems(%w[preservica museumplus scholarworks janeway archiveit]).each do |s|
+    IndexedSources.systems(%w[preservica archivesspace museumplus scholarworks janeway archiveit]).each do |s|
       refute_empty s[:name].to_s
       refute_empty s[:text].to_s
       assert_match %r{\Ahttps://}, s[:url]
