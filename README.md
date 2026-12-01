@@ -1,6 +1,6 @@
-# PreservicaBlackLight
+# BlackLight
 
-A public search and browse site for the collections in Preservica, built with:
+A public search and browse site for the collections in Preservica (and additional platforms down the road), built with:
 
 - **Python ingest** (`ingest/`): harvests Preservica and writes public records to Solr
   - OAI-PMH for descriptive metadata (MODS where embedded, Dublin Core for everything else)
