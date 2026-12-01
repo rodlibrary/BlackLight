@@ -18,10 +18,12 @@ rendered without web fonts, so they use the system fallbacks.
 | [03-collection.png](03-collection.png) | A collection page: breadcrumbs, "Browse all items", search within the collection, the folder tree of series, what's in it by type, and collection details |
 | [04-item-photograph-handoff.png](04-item-photograph-handoff.png) | An item page for a photograph, with the hand-off to Preservica: thumbnail and an "Open in Preservica" button to the item in Universal Access |
 | [05-item-thesis-handoff.png](05-item-thesis-handoff.png) | The same page for an Institutional Repository thesis, showing the Department field from DCDS_local |
-| [06-about.png](06-about.png) | The About page, linked from the header: the library's text from the Universal Access About page, the two areas, how viewing works, a placeholder for the use policy, a link to the LibGuide, and the contact email |
+| [06-about.png](06-about.png) | The About page, linked from the header: the library's text from the Universal Access About page, the two areas, how viewing works, a placeholder for the use policy, a boxed Technology section (systems and tools, and what each is used for), a link to the LibGuide, and the contact email |
 | [07-advanced-search.png](07-advanced-search.png) | Advanced search, linked beside every search bar: one box per search field (all/any), checkbox limits for Unit, Type of Resource, Department and Genre, a date range, and sorting |
 | [08-map.png](08-map.png) | The Map page: records in the current search that have coordinates, as pins with a thumbnail pop-up, "Search this area", and "Show as a list" |
 | [09-item-scanned-map-overlay.png](09-item-scanned-map-overlay.png) | A georeferenced scanned map: the item page overlays it on today's streets with Allmaps, with a transparency slider and a link to the Allmaps Viewer. This needs IIIF, an optional later phase. Photographs with coordinates get a small Location map instead |
+| [10-bento-search.png](10-bento-search.png) | Bento search (future, optional): one results page with a box per kind of material, in the agreed order: Digital Collections (Preservica); Objects, Art & Botanical Specimens (UNI Museum, MuseumPlus); Journals & Monographs (ScholarWorks, later Janeway); Archived Websites (Archive-It). Each box has its count and a "See all" link |
+| [11-about-all-sources.png](11-about-all-sources.png) | The About page's Technology section once all planned sources are harvested: each source system is listed automatically when its records are in the index |
 
 ## Access model: hand-off to Preservica
 
