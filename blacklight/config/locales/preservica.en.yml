@@ -29,6 +29,10 @@ en:
           name: 'Preservica'
           url: 'https://preservica.com/'
           text: 'The library’s digital preservation system, home of Special Collections & University Archives and the Institutional Repository. It stores the original files, checks them regularly so they stay intact, and keeps them readable as file formats change. Its public portal, Universal Access, is where you view and download items.'
+        archivesspace:
+          name: 'ArchivesSpace'
+          url: 'https://archivesspace.org/'
+          text: 'Open-source archives management software. Special Collections & University Archives uses it for finding aids, the detailed descriptions and box and folder inventories of its archival collections. Their published descriptions are copied here through OAI-PMH, and each links to the full finding aid in The Archives at Rod Library.'
         museumplus:
           name: 'MuseumPlus'
           url: 'https://www.zetcom.com/en/museumplus-en/'
