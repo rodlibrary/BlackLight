@@ -86,5 +86,6 @@ through the Entity API rather than OAI-PMH.
 | `coordinates_ssm` | the same points, stored for display |
 | `has_coordinates_bsi` | record has at least one point (Location facet, Map page) |
 | `captions_url_ssi` | WebVTT captions (not yet populated) |
+| `exhibit_ssim` | `Title|URL` for each Omeka S digital exhibit that features the record, from `exhibit_links_url` (the index from `python -m ingest.omeka.exhibits`). Item pages link to them; collection pages facet on it to list the exhibits that use their items |
 
 Only absolute `http(s)` URLs are stored.

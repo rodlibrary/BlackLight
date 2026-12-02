@@ -49,6 +49,10 @@ en:
           name: 'Archive-It'
           url: 'https://archive-it.org/'
           text: 'The Internet Archive’s web archiving service, which the library uses to capture websites before they change or disappear. Descriptions of the archived sites are copied here, and each links to its captures in Archive-It.'
+        omekas:
+          name: 'Omeka S'
+          url: 'https://omeka.org/s/'
+          text: 'Open-source web publishing software from the Corporation for Digital Scholarship, used by libraries, archives and museums for online exhibits. Rod Library’s digital exhibits are built in it from items in these collections. Descriptions of the public exhibits are copied here, and item and collection pages link to the exhibits that feature them.'
         iqviewer:
           name: 'IQViewer'
           url: 'https://github.com/rodlibrary/IQViewer'
@@ -58,6 +62,13 @@ en:
       contact_heading: 'Contact us'
       contact_text: 'Questions about the collections or an item? Email us at'
       viewing_text: 'Use Digital Collections to search and browse. To view or download an item, choose Open in Preservica on its page. The item opens in a new tab in Preservica, the library’s digital preservation system. Items and collections also have Download metadata buttons, which save the description as an XML file in MODS or Dublin Core.'
+    exhibits:
+      heading: 'Digital exhibits'
+      item_intro: 'This item is featured in these online exhibits.'
+      collection_intro: 'Online exhibits that use this collection or items from it.'
+      items_used:
+        one: '1 item from this collection'
+        other: '%{count} items from this collection'
     map:
       title: 'Map'
       link: 'Map'

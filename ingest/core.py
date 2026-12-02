@@ -42,6 +42,18 @@ def safe_url(value: str | None) -> str | None:
     return None
 
 
+def exhibit_values(exhibits) -> list[str]:
+    """"Title|URL" strings for exhibit links, dropping any without a title or a safe URL."""
+    out = []
+    for e in exhibits or []:
+        title = str((e or {}).get("title") or "").replace("|", "/").strip()
+        url = safe_url((e or {}).get("url"))
+        value = f"{title}|{url}"
+        if title and url and value not in out:
+            out.append(value)
+    return out
+
+
 def _list(value) -> list[str]:
     if value is None:
         return []
@@ -106,6 +118,7 @@ class Record:
     identifiers: list[str] = field(default_factory=list)
     doi: str | None = None
     aspace_ref: str | None = None
+    exhibits: list[dict] = field(default_factory=list)   # Omeka S exhibits: {"title", "url"}
     physical_location: str | None = None
     shelf_locator: str | None = None
     url: str | None = None             # public landing page (e.g. Preservica Universal Access)
@@ -202,6 +215,8 @@ class Record:
             "identifier_ssim": _list(self.identifiers + [self.doi] if self.doi else self.identifiers),
             "doi_ssi": _one(self.doi),
             "aspace_ref_ssi": _one(self.aspace_ref),
+            # "Title|URL", one per digital exhibit (Omeka S) that features this record.
+            "exhibit_ssim": exhibit_values(self.exhibits),
             "physical_location_ssm": _list(self.physical_location),
             "shelf_locator_ssm": _list(self.shelf_locator),
             "url_ssi": safe_url(self.url),
