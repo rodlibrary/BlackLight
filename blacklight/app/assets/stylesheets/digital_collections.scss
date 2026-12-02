@@ -27,3 +27,43 @@
     animation: none !important;
   }
 }
+
+// Responsive and mobile-ready. Blacklight and Bootstrap already collapse the
+// header menu and the facet sidebar on small screens; these rules cover our additions.
+
+// Maps scale with the screen instead of filling a phone with a fixed 600px box
+// (which also traps touch scrolling inside the map).
+.dc-map-full {
+  height: clamp(320px, 65vh, 600px);
+}
+.dc-map-item {
+  height: clamp(240px, 45vh, 360px);
+}
+
+@media (max-width: 575.98px) {
+  // Thumbnails and handoff cards stack full width on phones.
+  .preservica-handoff img {
+    max-width: 100% !important;
+  }
+  // "Search within this collection" fills the row.
+  .collection-contents .input-group {
+    max-width: none !important;
+  }
+}
+
+// Touch screens: controls at least 44px tall (WCAG 2.5.5 target size, AAA; 2.5.8 AA is 24px).
+@media (pointer: coarse) {
+  .btn-sm,
+  .form-control-sm,
+  .form-select-sm,
+  .input-group-sm > .form-control,
+  .input-group-sm > .btn {
+    min-height: 44px;
+  }
+  .facet-values a,
+  .pagination .page-link {
+    display: inline-block;
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+  }
+}

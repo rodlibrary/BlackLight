@@ -1,7 +1,7 @@
 <%= helpers.render 'shared/map_assets' %>
 <section class="item-map my-4" aria-labelledby="<%= map_id %>-heading">
   <h2 id="<%= map_id %>-heading" class="h5"><%= georeference_url ? t('preservica.map.georef_heading') : t('preservica.map.item_heading') %></h2>
-  <div id="<%= map_id %>" class="border rounded" style="height: 360px;" role="region"
+  <div id="<%= map_id %>" class="border rounded dc-map dc-map-item" role="region"
        aria-label="<%= georeference_url ? t('preservica.map.georef_heading') : t('preservica.map.item_heading') %>"
        data-points="<%= points.to_json %>" data-georef="<%= georeference_url %>"
        data-tile-url="<%= tile_url %>" data-attribution="<%= tile_attribution %>"></div>
@@ -15,7 +15,7 @@
     <div class="d-flex flex-wrap align-items-center gap-3 mt-2 small">
       <label class="d-flex align-items-center gap-2" for="<%= map_id %>-opacity">
         <%= t('preservica.map.opacity') %>
-        <input type="range" id="<%= map_id %>-opacity" min="0" max="100" value="100" style="width: 140px;">
+        <input type="range" id="<%= map_id %>-opacity" min="0" max="100" value="100" style="width: min(140px, 40vw);">
       </label>
       <%= helpers.new_tab_link_to t('preservica.map.allmaps_viewer'), allmaps_viewer_url %>
       <span id="<%= map_id %>-note" class="text-body-secondary" hidden><%= t('preservica.map.georef_failed') %></span>

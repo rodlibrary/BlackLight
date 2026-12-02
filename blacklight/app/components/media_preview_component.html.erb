@@ -5,7 +5,7 @@
         <% if thumbnail_url.present? %>
           <%= image_tag thumbnail_url, alt: '', class: 'rounded border', style: 'max-width: 220px; max-height: 220px; object-fit: contain;', loading: 'lazy' %>
         <% end %>
-        <div style="flex: 1 1 280px;">
+        <div style="flex: 1 1 240px; min-width: 0;">
           <h2 class="h4"><%= handoff_text('heading') %></h2>
           <p><%= handoff_text('text') %></p>
           <%= helpers.new_tab_link_to handoff_text('button'), landing_url, class: 'btn btn-primary btn-lg' %>

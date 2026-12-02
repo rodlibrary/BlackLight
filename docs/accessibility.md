@@ -25,6 +25,11 @@ and any exceptions with UNI's accessibility office.
 - **Focus:** a 3px focus ring in Panther Purple, and gold on the dark footer.
 - **Reflow:** the header search wraps at narrow widths. Grids and the footer no longer force
   sideways scrolling, and long identifiers wrap.
+- **Responsive and mobile:** every page has a viewport tag and works from 320px up. On phones
+  the header puts the search box on its own row, filters collapse behind a "Filter results"
+  button, forms and two-column details stack, and the bento boxes go to one column (two on
+  tablets). Maps scale with the screen height instead of a fixed 600px, and on touch screens
+  small buttons, filter links and page links are at least 44px tall.
 - **Control borders:** search boxes and menus now have borders with enough contrast.
 - **Landmarks:** all content sits inside header, main or footer landmarks.
 - **Search page:** it has a page heading. The "remove search" button's accessible name
