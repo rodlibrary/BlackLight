@@ -49,6 +49,10 @@ en:
           name: 'Archive-It'
           url: 'https://archive-it.org/'
           text: 'The Internet Archive’s web archiving service, which the library uses to capture websites before they change or disappear. Descriptions of the archived sites are copied here, and each links to its captures in Archive-It.'
+        iqviewer:
+          name: 'IQViewer'
+          url: 'https://github.com/rodlibrary/IQViewer'
+          text: 'Rod Library’s tool for constituent services data from congressional offices, exported from Intranet Quorum (IQ) in the SCDIF format. It removes personal information field by field and lets approved researchers chart the data. Only counts and topics are copied here, such as issue codes, form letters and public events with their message counts; constituents’ names, addresses and letters are never shown, and groups of fewer than 10 messages are hidden.'
       more_heading: 'For more information'
       more_text: 'See the'
       contact_heading: 'Contact us'
