@@ -24,7 +24,7 @@
     <%= t('preservica.map.keyboard_help') %>
     <a href="#dc-map-after" class="ms-1"><%= t('preservica.map.skip_map') %></a>
   </p>
-  <div id="dc-map" class="border rounded" style="height: 600px;"
+  <div id="dc-map" class="border rounded dc-map dc-map-full"
        role="region" aria-label="<%= t('preservica.map.title') %>"
        data-tile-url="<%= ENV.fetch('MAP_TILE_URL', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png') %>"
        data-attribution="<%= ENV.fetch('MAP_TILE_ATTRIBUTION', '&copy; OpenStreetMap contributors') %>"
