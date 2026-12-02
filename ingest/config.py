@@ -28,6 +28,7 @@ DEFAULTS = {
     "iiif_enabled": False,
     "iiif_manifest_url_template": "",
     "iiif_manifest_index_url": "",
+    "exhibit_links_url": "",
     "georeference_url_template": "",
     "local_metadata": [],
     "max_delete_fraction": 0.2,

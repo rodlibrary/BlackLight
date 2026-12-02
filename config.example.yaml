@@ -112,6 +112,12 @@ preservica:
   # Confirm the right lookup URL with Allmaps before enabling, e.g. an annotations.allmaps.org address.
   georeference_url_template: ""
 
+  # Digital exhibits (Omeka S): the index written by
+  #   python -m ingest.omeka.exhibits https://exhibits.lib.uni.edu --out exhibits.json
+  # (a file or URL). Item pages then link to the exhibits that feature them, and collection
+  # pages list the exhibits that use their items. Leave empty to skip.
+  exhibit_links_url: ""
+
   # --- Safety ----------------------------------------------------------------
   # A full harvest stops rather than delete more than this share of the index.
   max_delete_fraction: 0.2

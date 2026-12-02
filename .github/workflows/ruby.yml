@@ -29,6 +29,8 @@ jobs:
       run: ruby test/blacklight/indexed_sources_test.rb
     - name: Unit test (metadata downloads)
       run: ruby test/blacklight/metadata_export_test.rb
+    - name: Unit test (digital exhibit links)
+      run: ruby test/blacklight/exhibit_link_test.rb
     - name: Check ERB templates compile
       run: |
         for f in $(find blacklight -name '*.erb'); do

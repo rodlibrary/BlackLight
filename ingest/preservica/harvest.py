@@ -85,6 +85,30 @@ def load_manifest_index(location: str | None) -> set[str] | None:
     return refs
 
 
+def load_exhibit_links(location: str | None) -> dict[str, list[dict]]:
+    """Preservica ref -> Omeka S exhibits that feature it, from the index written by
+    ingest/omeka/exhibits.py (a URL or a file). Empty when none is configured or it can't be read."""
+    if not location:
+        return {}
+    try:
+        if re.match(r"^https?://", location):
+            import requests
+
+            r = requests.get(location, timeout=60)
+            r.raise_for_status()
+            data = r.json()
+        else:
+            with open(location, encoding="utf-8") as fh:
+                data = json.load(fh)
+        links = {str(k).lower(): list(v) for k, v in (data.get("exhibits") or {}).items()}
+    except Exception as exc:
+        # The records still index; they just don't link to exhibits this run.
+        log.warning("couldn't read the exhibit links %s (%s); no exhibit links this run", location, exc)
+        return {}
+    log.info("exhibit links: %d records", len(links))
+    return links
+
+
 class Harvester:
     def __init__(self, settings: dict, source: str, client: PreservicaClient | None = None, *,
                  since: str | None = None, dry_run: bool = False, refresh_thumbnails: bool = False):
@@ -115,6 +139,8 @@ class Harvester:
         if not self.iiif and (settings.get("iiif_manifest_url_template") or settings.get("georeference_url_template")):
             log.info("IIIF templates are set but iiif_enabled is false; ignoring them")
         self.iiif_refs = load_manifest_index(settings.get("iiif_manifest_index_url")) if self.iiif else None
+        # Digital exhibits (Omeka S) that feature each record; optional.
+        self.exhibit_links = load_exhibit_links(settings.get("exhibit_links_url"))
         if self.local and not self.hierarchy:
             log.warning("local_metadata needs resolve_hierarchy: true (it reads the Entity API); ignored")
             self.local = []
@@ -292,6 +318,7 @@ class Harvester:
             identifiers=[f"oai:{kind}:{ref}"] + [v for vals in ids.values() for v in vals],
             doi=next(iter(ids.get("doi", [])), None),
             aspace_ref=next(iter(aspace), None),
+            exhibits=self.exhibit_links.get(ref.lower(), []),
             physical_location=f["physical_location"],
             shelf_locator=f["shelf_locator"],
             url=landing,
