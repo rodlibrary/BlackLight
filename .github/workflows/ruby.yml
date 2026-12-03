@@ -18,9 +18,9 @@ jobs:
   syntax:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
     - name: Set up Ruby
-      uses: ruby/setup-ruby@v1
+      uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
       with:
         ruby-version: '3.3'   # Blacklight 9 needs Ruby 3.2 or later
     - name: Check Ruby syntax
@@ -50,7 +50,7 @@ jobs:
     # Starts Solr with the configset and indexes the demo documents.
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
     - name: Start Solr
       run: docker compose up -d solr
     - name: Wait for the core
