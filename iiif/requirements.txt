@@ -2,4 +2,4 @@
 # pyvips uses the system libvips in the container; for local runs and tests, see requirements-dev.txt.
 pyPreservica>=3.0
 pyvips>=2.2.3
-boto3>=1.34
+boto3>=1.44.15
