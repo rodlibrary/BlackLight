@@ -68,7 +68,7 @@ class IndexedSourcesTest < Minitest::Test
   end
 
   def test_every_system_has_a_name_link_and_text
-    IndexedSources.systems(%w[preservica archivesspace museumplus scholarworks janeway archiveit omekas iqviewer]).each do |s|
+    IndexedSources.systems(%w[preservica digital_assets archivesspace museumplus scholarworks janeway archiveit omekas iqviewer]).each do |s|
       refute_empty s[:name].to_s
       refute_empty s[:text].to_s
       assert_match %r{\Ahttps://}, s[:url]

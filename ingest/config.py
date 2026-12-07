@@ -37,6 +37,18 @@ DEFAULTS = {
 }
 
 
+ASSET_DEFAULTS = {
+    "label": "Digital Collections",
+    "batches": [],
+    "media_base_url": "",
+    "validate": True,
+    "max_delete_fraction": 0.2,
+    "batch_size": 500,
+}
+
+ASSETS_SOURCE = "digital_assets"
+
+
 def _expand(value):
     """Replace ${VAR} or ${VAR:-default} in strings, recursively."""
     if isinstance(value, str):
@@ -58,7 +70,7 @@ def _expand(value):
 def load_config(path: str | Path) -> dict:
     """The whole configuration with ${VAR} expanded and defaults filled in.
 
-    Returns {"solr_url", "source", "base_dir", "state_dir", "preservica": {...}}.
+    Returns {"solr_url", "source", "base_dir", "state_dir", "preservica": {...}, "digital_assets": {...} or None}.
     """
     path = Path(path)
     with path.open(encoding="utf-8") as f:
@@ -74,7 +86,12 @@ def load_config(path: str | Path) -> dict:
         raise ValueError(f"{path}: auth must be token or basic")
     thumb_dir = Path(settings["thumbnail_dir"])
     settings["thumbnail_dir"] = thumb_dir if thumb_dir.is_absolute() else base_dir / thumb_dir
+    assets = raw.get("digital_assets")
+    if assets is not None and not isinstance(assets, dict):
+        raise ValueError(f"{path}: digital_assets must be a section")
     return {
+        # Digital assets in S3 (MODS CSV batches), optional: see ingest/s3assets.py.
+        "digital_assets": {**ASSET_DEFAULTS, **_expand(assets)} if assets else None,
         "solr_url": _expand(raw.get("solr_url", "${SOLR_URL:-http://127.0.0.1:8983/solr/preservica}")),
         # Machine name stamped on every record (source_ssi) and used for ids.
         "source": str(raw.get("source", "preservica")),

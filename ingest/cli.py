@@ -1,4 +1,4 @@
-"""Command line: python -m ingest [--config FILE] {check,run} ..."""
+"""Command line: python -m ingest [--config FILE] {check,run,assets} ..."""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ import logging
 import sys
 from pathlib import Path
 
-from .config import load_config
+from .config import ASSETS_SOURCE, load_config
 from .core import Deletion, RecordError
 from .solr import SolrWriter
 
@@ -112,6 +112,45 @@ def run(cfg: dict, *, dry_run: bool = False, backup_dir: Path | None = None, all
     return summary
 
 
+def run_assets(cfg: dict, *, dry_run: bool = False, backup_dir: Path | None = None,
+               allow_large_delete: bool = False, sweep: bool = True, solr=None) -> dict:
+    """Index the digital assets in S3 from their MODS CSV batches. Always a full run:
+    batches are small, and the sweep then removes rows that were deleted or restricted."""
+    from .s3assets import harvest
+
+    settings = cfg.get("digital_assets")
+    if not settings:
+        raise ValueError("config.yaml has no digital_assets section")
+    started = _now()
+    run_id = f"{ASSETS_SOURCE}-{started.strftime('%Y%m%dT%H%M%SZ')}"
+    if solr is None and not dry_run:
+        import pysolr
+        solr = pysolr.Solr(cfg["solr_url"], timeout=120)
+    writer = SolrWriter(solr, batch_size=int(settings.get("batch_size", 500)), dry_run=dry_run)
+    docs, rejected = [], 0
+    for item in harvest(settings, ASSETS_SOURCE, cfg["base_dir"]):
+        try:
+            doc = item.to_solr(run_id)
+        except RecordError as e:
+            rejected += 1
+            log.warning("skipped: %s", e)
+            continue
+        writer.add([doc])
+        if backup_dir:
+            docs.append(doc)
+    do_sweep = sweep and not rejected_too_many(rejected, writer.added)
+    swept = writer.finish(ASSETS_SOURCE, run_id, sweep=do_sweep,
+                          max_delete_fraction=float(settings.get("max_delete_fraction", 0.2)),
+                          allow_large_delete=allow_large_delete)
+    if backup_dir:
+        backup_dir.mkdir(parents=True, exist_ok=True)
+        out = backup_dir / f"{run_id}.json"
+        out.write_text(json.dumps(docs, ensure_ascii=False, indent=2), encoding="utf-8")
+    summary = {"run_id": run_id, "indexed": writer.added, "swept": swept, "rejected": rejected, "dry_run": dry_run}
+    log.info("done: %s", summary)
+    return summary
+
+
 def check(cfg: dict, client=None) -> int:
     """Log in, call Identify, and list the metadata formats one asset carries."""
     from .preservica import PreservicaClient
@@ -143,7 +182,7 @@ def check(cfg: dict, client=None) -> int:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m ingest", description="Harvest Preservica into the Blacklight Solr index.")
+    ap = argparse.ArgumentParser(prog="python -m ingest", description="Harvest Preservica and the S3 digital assets into the Blacklight Solr index.")
     ap.add_argument("--config", default="config.yaml", help="config file (default: config.yaml)")
     ap.add_argument("-v", "--verbose", action="store_true")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -156,6 +195,12 @@ def main(argv=None) -> int:
     r.add_argument("--allow-large-delete", action="store_true",
                    help="allow the sweep to remove more than max_delete_fraction of the index")
     r.add_argument("--refresh-thumbnails", action="store_true", help="download every thumbnail again")
+    a = sub.add_parser("assets", help="index the digital assets in S3 from their MODS CSV batches")
+    a.add_argument("--dry-run", action="store_true", help="validate and map, but don't write to Solr")
+    a.add_argument("--backup-dir", type=Path, help="also write the Solr documents to this folder as JSON")
+    a.add_argument("--no-sweep", action="store_true", help="don't remove records missing from the batches")
+    a.add_argument("--allow-large-delete", action="store_true",
+                   help="allow the sweep to remove more than max_delete_fraction of the digital assets")
     args = ap.parse_args(argv)
 
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
@@ -164,6 +209,10 @@ def main(argv=None) -> int:
     try:
         if args.cmd == "check":
             return check(cfg)
+        if args.cmd == "assets":
+            run_assets(cfg, dry_run=args.dry_run, backup_dir=args.backup_dir,
+                       allow_large_delete=args.allow_large_delete, sweep=not args.no_sweep)
+            return 0
         run(cfg, dry_run=args.dry_run, backup_dir=args.backup_dir, allow_large_delete=args.allow_large_delete,
             sweep=not args.no_sweep, incremental=args.incremental, refresh_thumbnails=args.refresh_thumbnails)
     except Exception as e:
