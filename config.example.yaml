@@ -122,3 +122,16 @@ preservica:
   # A full harvest stops rather than delete more than this share of the index.
   max_delete_fraction: 0.2
   batch_size: 500
+
+# Digital assets in S3 (optional): digitized items with analog originals, kept in
+# S3 rather than Preservica and described in MODS CSV batches (metadata-kit/SPEC.md).
+# Index them with:  python -m ingest assets
+# Each batch is checked with metadata-kit/validate.py first; a batch with errors
+# is not indexed, and rows whose access_status isn't "public" are skipped.
+digital_assets:
+  label: "Digital Collections"
+  batches:                                    # batch CSVs relative to this file; globs allowed
+    - "metadata-kit/samples/good/batch.csv"
+  media_base_url: "${MEDIA_BASE_URL:-}"       # public base URL of the access copies (CloudFront)
+  validate: true
+  max_delete_fraction: 0.2

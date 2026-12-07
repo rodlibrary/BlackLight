@@ -29,6 +29,10 @@ en:
           name: 'Preservica'
           url: 'https://preservica.com/'
           text: 'The library’s digital preservation system, home of Special Collections & University Archives and the Institutional Repository. It stores the original files, checks them regularly so they stay intact, and keeps them readable as file formats change. Its public portal, Universal Access, is where you view and download items.'
+        digital_assets:
+          name: 'Amazon S3 (digital assets)'
+          url: 'https://aws.amazon.com/s3/'
+          text: 'Cloud storage that holds digitized copies of items whose originals are on the library’s shelves. Each batch is described in MODS, checked before it is added, and copied here; images, recordings and transcripts play directly on the item page.'
         archivesspace:
           name: 'ArchivesSpace'
           url: 'https://archivesspace.org/'

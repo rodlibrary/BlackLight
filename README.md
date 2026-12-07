@@ -52,6 +52,9 @@ ingest/                     Python ingest package (python -m ingest)
     hierarchy.py            folder tree from the Entity API
     thumbnails.py           thumbnail cache
     harvest.py              public checks and Record building
+  s3assets.py               digital assets in S3, from MODS CSV batches
+  omeka/exhibits.py         links to Omeka S digital exhibits
+metadata-kit/               MODS CSV spec, template, validator and sample batches
 config.example.yaml         settings (copy to config.yaml)
 solr/conf/                  Solr configset for the 'preservica' core
 docker-compose.yml          Solr for development
@@ -125,6 +128,8 @@ python -m ingest check                                # login, Identify, formats
 python -m ingest run --dry-run -v --backup-dir data   # harvest and map; review data/*.json
 python -m ingest run                                  # full harvest
 python -m ingest run --incremental                    # only changes since the last successful run
+python -m ingest assets --dry-run                     # S3 digital assets: validate and map the MODS CSV batches
+python -m ingest assets                               # index them (source_ssi: digital_assets)
 ```
 
 A sensible schedule: `--incremental` nightly (or hourly) and a full run weekly.
@@ -137,6 +142,22 @@ A sensible schedule: `--incremental` nightly (or hourly) and a full run weekly.
 | `--no-sweep` | don't remove records missing from a full harvest |
 | `--allow-large-delete` | let the sweep remove more than `max_delete_fraction` of the index |
 | `--refresh-thumbnails` | download every thumbnail again |
+
+#### Digital assets in S3
+
+Digitized items with analog originals are kept in S3 rather than Preservica and described
+in MODS CSV batches. `metadata-kit/` holds the specification (`SPEC.md`), a blank template,
+the validator and sample batches:
+
+```shell
+python metadata-kit/validate.py my-batch/batch.csv          # check a batch and its files before upload
+```
+
+List the batches under `digital_assets.batches` in `config.yaml` and set `MEDIA_BASE_URL` to the
+public address of the access copies (CloudFront). `python -m ingest assets` validates each batch
+first and indexes nothing from a batch with errors; rows whose `access_status` isn't `public`
+are skipped, OCR and transcript text become searchable, and VTT files are offered as captions.
+Each run is a full run of the digital assets, and its sweep removes only `digital_assets` records.
 
 ### 4. Tests
 
@@ -214,8 +235,8 @@ Each record's `source_ssi` field names the system it came from (`source` in `con
 page's Technology section lists a system automatically once its records are in the index:
 `IndexedSources` reads the `source_ssi` facet (cached for an hour) and shows the wording under
 `preservica.about.systems` in `config/locales/preservica.en.yml`. ArchivesSpace (`archivesspace`), MuseumPlus (`museumplus`),
-UNI ScholarWorks (`scholarworks`), Janeway (`janeway`) and Archive-It (`archiveit`) already have
-wording there. A new source needs a key there with the same name as its `source` value, or it
+UNI ScholarWorks (`scholarworks`), Janeway (`janeway`), Archive-It (`archiveit`), Omeka S (`omekas`),
+IQViewer (`iqviewer`) and the S3 digital assets (`digital_assets`) already have wording there. A new source needs a key there with the same name as its `source` value, or it
 is left off the page. Set `DC_SOURCES=preservica,museumplus` to override the list, for example
 on staging.
 
