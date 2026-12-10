@@ -2,7 +2,7 @@
 # Build from the repository root, since it includes the ingest package's metadata mappers:
 #   docker build -f iiif/Dockerfile -t preservica-iiif .
 # Debian's libvips includes JPEG 2000 (openjpeg), which Preservica access copies often use.
-FROM public.ecr.aws/docker/library/python:3.12-slim-bookworm
+FROM public.ecr.aws/docker/library/python:3.15-slim-bookworm
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libvips42 \
