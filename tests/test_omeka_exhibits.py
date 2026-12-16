@@ -22,11 +22,12 @@ ITEMS = {
         {"o:is_public": True, "dcterms:source": [
             {"type": "uri", "@id": f"https://uni.access.preservica.com/uncategorized/IO_{REF2}/"}]},
         {"o:is_public": False, "dcterms:identifier": [{"type": "literal", "@value": "aaaaaaaa-0000-0000-0000-000000000000"}]},
-        {"o:is_public": True, "dcterms:identifier": [{"type": "literal", "@value": "ffffffff-0000-0000-0000-000000000000",
-                                                       "is_public": False}]},
+        {"o:is_public": True, "dcterms:identifier": [
+            {"type": "literal", "@value": "ffffffff-0000-0000-0000-000000000000", "is_public": False}]},
     ],
     2: [{"o:is_public": True, "dcterms:identifier": [{"type": "literal", "@value": REF}]}],
-    3: [{"o:is_public": True, "dcterms:relation": [{"type": "uri", "@id": f"https://collections.example.edu/catalog/preservica-{REF}"}]},
+    3: [{"o:is_public": True, "dcterms:relation": [
+            {"type": "uri", "@id": f"https://collections.example.edu/catalog/preservica-{REF}"}]},
         {"o:is_public": True, "dcterms:description": [{"type": "literal", "@value": REF2}]}],
 }
 

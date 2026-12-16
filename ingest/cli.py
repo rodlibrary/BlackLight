@@ -182,7 +182,10 @@ def check(cfg: dict, client=None) -> int:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m ingest", description="Harvest Preservica and the S3 digital assets into the Blacklight Solr index.")
+    ap = argparse.ArgumentParser(
+        prog="python -m ingest",
+        description="Harvest Preservica and the S3 digital assets into the Blacklight Solr index.",
+    )
     ap.add_argument("--config", default="config.yaml", help="config file (default: config.yaml)")
     ap.add_argument("-v", "--verbose", action="store_true")
     sub = ap.add_subparsers(dest="cmd", required=True)
