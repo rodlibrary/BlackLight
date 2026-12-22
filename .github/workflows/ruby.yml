@@ -131,3 +131,7 @@ jobs:
         curl -fsS http://localhost:3001/ | grep -q 'Rod Library'
         curl -fsS http://localhost:3001/catalog/demo-flood-papers | grep -q 'Demo Flood Papers'
         grep -q 'focus-visible' app/assets/builds/application.css   # shared Digital Collections stylesheet compiled in
+    - name: Show the Rails log
+      if: failure()
+      working-directory: ${{ runner.temp }}/arclight_app
+      run: grep -E -A25 'Error|Exception' log/development.log | head -150 || tail -n 150 log/development.log
