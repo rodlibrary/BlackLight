@@ -32,6 +32,7 @@ class FakeRepo:
         self.kids: dict[str | None, list[tuple[str, str]]] = {}
         self.file_map: dict[str, list[tuple[str, Path]]] = {}
         self.meta: dict[str, dict] = {}
+        self.ocr_map: dict[str, list[tuple[str, bytes]]] = {}    # asset ref -> [(filename, data)]
         self.downloads = 0
 
     def add(self, kind, ref, parent=None, tag="open", title=None, files=(), meta=None):
@@ -59,6 +60,14 @@ class FakeRepo:
     def files(self, ref, order):
         return [SourceFile(f"{ref}-co{n}", name, path.stat().st_size, {"SHA256": f"{name}:{path.stat().st_size}"},
                            "Access", path) for n, (name, path) in enumerate(self.file_map.get(ref, []), 1)]
+
+    def ocr_files(self, ref):
+        """OCR files in their own content objects (as an Access representation of ALTO often is)."""
+        return [SourceFile(f"{ref}-ocr{n}", name, len(data), {"SHA256": f"{name}:{len(data)}"}, "Access", data)
+                for n, (name, data) in enumerate(self.ocr_map.get(ref, []), 1)]
+
+    def read(self, f):
+        return f.handle if isinstance(f.handle, bytes) else Path(f.handle).read_bytes()
 
     def download(self, f, dest):
         self.downloads += 1

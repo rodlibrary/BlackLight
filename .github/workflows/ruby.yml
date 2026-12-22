@@ -138,6 +138,8 @@ jobs:
         curl -fsS "$base/catalog?q=flood" | grep -q 'Download CSV'
         curl -fsS "$base/catalog?q=flood" | grep -q 'Reuse rights'
         curl -fsS "$base/catalog/preservica-a0000000-0000-4000-8000-000000000002" | grep -q 'No Copyright - United States'
+        curl -fsS "$base/catalog/preservica-a0000000-0000-4000-8000-000000000002" | grep -q 'Copy this address into Mirador'
+        curl -fsS "$base/researchers" | grep -q 'recogito.pelagios.org'
         curl -fsS "$base/catalog/preservica-a0000000-0000-4000-8000-000000000001" | grep -q 'Download the full text'
         curl -fsS "$base/catalog/preservica-f0000000-0000-4000-8000-000000000002" | grep -q 'Download as data'
         curl -fsS "$base/catalog/preservica-f0000000-0000-4000-8000-000000000002" | grep -q '10.5072/zenodo.42'

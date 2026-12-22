@@ -252,7 +252,8 @@
       "42.5355,-92.4453"
     ],
     "has_coordinates_bsi": true,
-    "dc_xml_ss": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<oai_dc:dc xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:oai_dc=\"http://www.openarchives.org/OAI/2.0/oai_dc/\"><dc:title>Sandbagging on Main Street</dc:title><dc:creator>Daily Herald</dc:creator><dc:subject>Floods</dc:subject><dc:subject>Volunteers</dc:subject><dc:description>A crowd fills sandbags.</dc:description><dc:date>1952-04-14</dc:date></oai_dc:dc>\n"
+    "dc_xml_ss": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<oai_dc:dc xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:oai_dc=\"http://www.openarchives.org/OAI/2.0/oai_dc/\"><dc:title>Sandbagging on Main Street</dc:title><dc:creator>Daily Herald</dc:creator><dc:subject>Floods</dc:subject><dc:subject>Volunteers</dc:subject><dc:description>A crowd fills sandbags.</dc:description><dc:date>1952-04-14</dc:date></oai_dc:dc>\n",
+    "iiif_manifest_ssi": "https://iiif.example.edu/manifests/a0000000-0000-4000-8000-000000000002.json"
   },
   {
     "id": "preservica-f0000000-0000-4000-8000-000000000003",

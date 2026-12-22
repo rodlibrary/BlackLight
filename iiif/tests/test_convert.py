@@ -125,3 +125,21 @@ def test_repository_prefers_access_then_preservation():
     assert [f.filename for f in r.files("both", ["Access", "Preservation"])] == ["access.jpg"]
     assert [f.filename for f in r.files("pres", ["Access", "Preservation"])] == ["master.tif"]
     assert r.files("pres", ["Access"]) == []
+
+
+def test_repository_finds_ocr_files_in_every_representation():
+    def gen(*names):
+        return SimpleNamespace(active=True, bitstreams=[SimpleNamespace(filename=n, length=3, fixity={}) for n in names])
+
+    reps = [SimpleNamespace(rep_type=SimpleNamespace(value="Preservation"), name="P"),
+            SimpleNamespace(rep_type=SimpleNamespace(value="Access"), name="A")]
+    cos = {"P": [SimpleNamespace(reference="co1")], "A": [SimpleNamespace(reference="co2")]}
+    gens = {"co1": [gen("p1.tif", "p1.xml")], "co2": [gen("p1.jpg", "p1.hocr")]}
+    api = SimpleNamespace(asset=lambda ref: ref, representations=lambda a: reps,
+                          content_objects=lambda r: cos[r.name], generations=lambda co: gens[co.reference],
+                          bitstream_bytes=lambda b: __import__("io").BytesIO(b"<alto/>"))
+    r = Repository(api)
+    found = r.ocr_files("u1")
+    assert [(f.content_object, f.filename, f.representation) for f in found] == [
+        ("co1", "p1.xml", "Preservation"), ("co2", "p1.hocr", "Access")]
+    assert r.read(found[0]) == b"<alto/>"

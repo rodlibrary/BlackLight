@@ -34,8 +34,10 @@ def image_service(settings, image_id: str) -> dict:
 
 
 def build_manifest(settings, ref: str, fields: dict, title: str, pages: list[dict],
-                   landing_url: str | None = None) -> dict:
-    """`pages`: [{"image_id", "width", "height", "label"}] in reading order."""
+                   landing_url: str | None = None, searchable: bool = False) -> dict:
+    """`pages`: [{"image_id", "width", "height", "label"}] in reading order. A page may also have
+    "text" (URL of its text AnnotationPage) and "ocr" ({"id", "format", "profile"}, the original OCR);
+    `searchable` adds the IIIF Content Search services."""
     mid = settings.manifest_url(ref)
     canvases = []
     for n, p in enumerate(pages, 1):
@@ -54,12 +56,20 @@ def build_manifest(settings, ref: str, fields: dict, title: str, pages: list[dic
                 }],
             }],
         })
+        if p.get("text"):       # the page's OCR text, line by line, placed on the image
+            canvases[-1]["annotations"] = [{"id": p["text"], "type": "AnnotationPage"}]
+        if p.get("ocr"):        # the original ALTO or hOCR file
+            canvases[-1]["seeAlso"] = [{"id": p["ocr"]["id"], "type": "Dataset", "format": p["ocr"]["format"],
+                                        "profile": p["ocr"]["profile"], "label": _en("OCR text with word positions")}]
 
     m: dict = {
         "@context": PRESENTATION_CONTEXT,
         "id": mid, "type": "Manifest",
         "label": _lang(fields.get("title") or title or ref),
     }
+    if searchable:
+        from .search import services
+        m["service"] = services(settings.search_base, ref)
     if fields.get("abstract"):
         m["summary"] = _lang(fields["abstract"])
 

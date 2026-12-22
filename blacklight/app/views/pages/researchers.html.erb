@@ -46,9 +46,14 @@
 
   <h2 id="iiif" class="h3 mt-4">Images through IIIF</h2>
   <% if ENV['IIIF_ENABLED'] == 'true' %>
-    <p>Images are delivered through the <a href="https://iiif.io/">International Image Interoperability Framework</a>. A record’s IIIF manifest is in its JSON (<code>iiif_manifest_ssi</code>) and in CSV downloads (<code>iiif_manifest</code>). Paste a manifest into Mirador, Universal Viewer, Tropy or any other IIIF tool to view, compare or annotate the images.</p>
+    <p>Images are delivered through the <a href="https://iiif.io/">International Image Interoperability Framework</a>. Each image record shows its <strong>IIIF manifest</strong> address; it’s also in the record’s JSON (<code>iiif_manifest_ssi</code>) and in CSV downloads (<code>iiif_manifest</code>). Paste it into Mirador, Universal Viewer, Tropy or any other IIIF tool to view, compare or annotate the images.</p>
+    <% if ENV['IIIF_CONTENT_SEARCH'] == 'true' %>
+      <p><strong>Searching inside documents.</strong> For typed, printed and transcribed items, each page’s OCR text travels with the manifest. IIIF viewers that support <a href="https://iiif.io/api/search/2.0/">IIIF Content Search</a> (Mirador and Universal Viewer, for example) show a search box that finds words in the item and highlights them on the pages. Each page’s text, line by line with its position, and the original OCR file (ALTO or hOCR) are linked from the manifest, for your own tools.</p>
+    <% end %>
+    <h3 class="h5 mt-3">Annotating in Recogito</h3>
+    <p><a href="https://recogito.pelagios.org/">Recogito</a>, from the Pelagios Network, is a free online tool for annotating images and texts with places, people and events, alone or with a class. To annotate one of our manuscripts or images, copy the record’s IIIF manifest address; in Recogito, press <strong>New</strong>, choose <strong>from IIIF Manifest</strong> and paste it. The images stay on our server, so they don’t count against your Recogito storage. To annotate the text instead, download the record’s full text (or a collection’s dataset) and upload the <code>.txt</code> file, which Recogito reads as plain UTF-8 text.</p>
   <% else %>
-    <p>IIIF manifests, for using our images in Mirador, Universal Viewer, Tropy and other tools, are coming. Until then, use the access copy link in a record’s JSON or the CSV download.</p>
+    <p>IIIF manifests, for using our images in Mirador, Universal Viewer, Tropy, Recogito and other tools, are coming, with searching inside documents. Until then, use the access copy link in a record’s JSON or the CSV download, and the full text downloads for annotating texts in <a href="https://recogito.pelagios.org/">Recogito</a>.</p>
   <% end %>
 
   <h2 id="rights" class="h3 mt-4">Reuse and rights</h2>

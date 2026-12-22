@@ -82,6 +82,8 @@ class CatalogController < ApplicationController
                                               values: ->(_config, doc, _context) { rights_label_values(doc) }
     config.add_show_field 'full_text_url_ssi', label: 'Full text', helper_method: :render_full_text_link
     config.add_show_field 'file_format_ssim', label: 'File format'
+    # For Mirador, Tropy, Recogito and other IIIF tools (the viewer above uses it too).
+    config.add_show_field 'iiif_manifest_ssi', label: 'IIIF manifest', helper_method: :render_iiif_manifest_link
     config.add_show_field 'doi_ssi', label: 'DOI', helper_method: :render_doi_link
     # Collection pages: the collection's text dataset (python -m corpus; datasets in config.yaml).
     config.add_show_field 'dataset_ssm', label: 'Download as data', helper_method: :render_dataset_links
@@ -90,7 +92,7 @@ class CatalogController < ApplicationController
     # url_ssi (the item's Preservica page) is the "Open in Preservica" button in MediaPreviewComponent.
     # JSON only: links and context the page shows in other ways (preview, breadcrumbs, map).
     {
-      'url_ssi' => 'Source page', 'iiif_manifest_ssi' => 'IIIF manifest', 'media_url_ssi' => 'Access copy',
+      'url_ssi' => 'Source page', 'media_url_ssi' => 'Access copy',
       'captions_url_ssi' => 'Captions', 'year_isim' => 'Year', 'coordinates_ssm' => 'Coordinates',
       'ancestor_titles_ssm' => 'Part of', 'collection_id_ssi' => 'Collection identifier', 'source_ssim' => 'Source'
     }.each { |field, label| config.add_show_field field, label: label, if: :data_request? }

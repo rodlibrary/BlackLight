@@ -349,6 +349,13 @@ site's limits and how to cite. Rights statement names come from `RightsStatement
 or the site's JSON and CSV into pandas, NLTK and spaCy (also in Google Colab). See
 [notebooks/README.md](notebooks/README.md).
 
+### Searching inside items (IIIF Content Search)
+
+With the IIIF pipeline's `ContentSearch` on, each page's OCR (ALTO or hOCR) is published with
+its manifest, and IIIF viewers can search inside items and highlight the words on the pages.
+Record pages show the manifest address for Mirador, Tropy and Recogito. See
+[iiif/README.md](iiif/README.md#page-text-and-searching-inside-items-optional).
+
 ### Text datasets
 
 `python -m corpus` packages a Preservica collection's OCR text and metadata as a

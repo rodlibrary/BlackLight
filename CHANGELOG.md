@@ -11,6 +11,17 @@ sites do, how they are set up, or what they depend on.
 
 ### Added
 
+- Searching inside items (IIIF Content Search) and page text, in the IIIF
+  pipeline, off until `ContentSearch` is `true`. The converter matches each
+  page's ALTO or hOCR to its image, scales the word boxes, and publishes per page
+  a text annotation page and the original OCR file (linked from the canvas), plus
+  a word index. A new search Lambda answers IIIF Content Search 2.0 and 1.0 at
+  `/search/{2|1}/<uuid>?q=...` through CloudFront, with phrase matching,
+  highlight boxes and the words around each match. Manifests advertise both
+  versions, so Mirador and Universal Viewer show a search box.
+- Record pages show the **IIIF manifest** address with a pointer to IIIF tools,
+  and the For Researchers page explains searching inside items and annotating our
+  images and texts in **Recogito**.
 - A starter Jupyter notebook (`notebooks/starter.ipynb`, also in Google Colab)
   that loads a dataset ZIP or the site's JSON and CSV into pandas, checks OCR
   confidence, and explores the text with NLTK (counts, keywords in context, words

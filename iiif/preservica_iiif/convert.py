@@ -14,8 +14,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from . import imaging
+from . import imaging, ocr
 from .manifest import build_manifest
+from .search import annotation_page, build_index
 from .repository import EntityInfo
 from .settings import PIPELINE_VERSION, Settings
 
@@ -76,9 +77,11 @@ def withdraw(ref: str, store, settings: Settings, reason: str) -> Result:
     tiles = store.list_tiles(f"{ref}_")
     had = store.head(settings.manifest_key(ref)) is not None
     store.delete_tiles(tiles)
-    store.delete_json([settings.manifest_key(ref), settings.status_key(ref)])
+    store.delete_json([settings.manifest_key(ref), settings.status_key(ref), settings.search_index_key(ref)])
+    store.delete_prefix(settings.text_prefix(ref))
     if had or tiles:
-        store.invalidate([f"/{settings.manifest_key(ref)}", f"/iiif/2/{ref}_*", f"/iiif/3/{ref}_*"])
+        store.invalidate([f"/{settings.manifest_key(ref)}", f"/iiif/2/{ref}_*", f"/iiif/3/{ref}_*",
+                          f"/{settings.text_prefix(ref)}*", f"/search/1/{ref}*", f"/search/2/{ref}*"])
         log.info("%s: withdrawn (%s)", ref, reason)
     return Result(ref, "withdrawn", reason)
 
@@ -119,7 +122,11 @@ def process(ref: str, repo, store, settings: Settings, *, enqueue: Callable[[lis
         kinds = ", ".join(sorted({f.suffix or "?" for f in files})) or "no files"
         return _skip(ref, store, settings, f"no convertible images ({kinds})")
 
-    fp, files_fp = fingerprint(images, fields), fingerprint(images)
+    # Page text (IIIF Content Search) when it's on: its OCR files and the setting join the fingerprint,
+    # so turning it on, or new OCR, rewrites the manifest without converting the images again.
+    ocr_files = repo.ocr_files(ref) if settings.content_search else []
+    fp_fields = {**fields, "_content_search": True} if settings.content_search else fields
+    fp, files_fp = fingerprint(images + ocr_files, fp_fields), fingerprint(images)
     old = store.head(settings.manifest_key(ref)) or {}
     if not force and old.get("fingerprint") == fp:
         return Result(ref, "unchanged")
@@ -149,16 +156,56 @@ def process(ref: str, repo, store, settings: Settings, *, enqueue: Callable[[lis
         stale = [k for k in store.list_tiles(f"{ref}_") if k not in keep]
         store.delete_tiles(stale)                       # an item that lost pages
 
+    searchable = publish_text(ref, repo, store, settings, images, ocr_files, pages) if settings.content_search else False
     landing = settings.landing_url_template.format(uuid=ref) if settings.landing_url_template else None
-    manifest = build_manifest(settings, ref, fields, info.title, pages, landing)
+    manifest = build_manifest(settings, ref, fields, info.title, pages, landing, searchable=searchable)
     store.put_json(settings.manifest_key(ref), manifest,
                    {"fingerprint": fp, "files": files_fp, "pipeline-version": PIPELINE_VERSION})
     store.delete_json([settings.status_key(ref)])
     if old:     # cached copies of the old manifest, and of the old images if they were redone
         store.invalidate([f"/{settings.manifest_key(ref)}"]
-                         + ([f"/iiif/2/{ref}_*", f"/iiif/3/{ref}_*"] if converted else []))
+                         + ([f"/iiif/2/{ref}_*", f"/iiif/3/{ref}_*"] if converted else [])
+                         + ([f"/{settings.text_prefix(ref)}*", f"/search/1/{ref}*", f"/search/2/{ref}*"]
+                            if settings.content_search else []))
     log.info("%s: published %d image(s)", ref, len(pages))
     return Result(ref, "published", f"{len(pages)} image(s)")
+
+
+OCR_FORMATS = {"alto": ("application/xml", "http://www.loc.gov/standards/alto/", ".xml"),
+               "hocr": ("text/vnd.hocr+html", "http://kba.cloud/hocr-spec/1.2/", ".hocr")}
+
+
+def publish_text(ref: str, repo, store, settings: Settings, images, ocr_files, pages: list[dict]) -> bool:
+    """For each page with ALTO or hOCR: a text annotation page and a public copy of the OCR file, linked
+    from its canvas (adds "text" and "ocr" to `pages`), and one word index for search. True if any page
+    has text."""
+    store.delete_prefix(settings.text_prefix(ref))            # pages that lost their OCR
+    pairs = ocr.pair(images, ocr_files)
+    canvases = []
+    for i, page in enumerate(pages):
+        f = pairs.get(i)
+        data = repo.read(f) if f is not None else b""
+        parsed = ocr.parse(f.filename, data) if f is not None else None
+        if parsed is None:
+            continue
+        n = i + 1
+        on_canvas = parsed.scaled(page["width"], page["height"])
+        canvas_id = f"{settings.manifest_url(ref)}/canvas/{n}"
+        text_key = settings.annotation_key(ref, n)
+        store.put_json(text_key, annotation_page(settings.public_url(text_key), canvas_id, on_canvas,
+                                                 settings.text_language))
+        fmt, profile, suffix = OCR_FORMATS[parsed.kind]
+        ocr_key = settings.ocr_key(ref, n, suffix)
+        store.put_bytes(ocr_key, data, fmt)
+        page["text"] = settings.public_url(text_key)
+        page["ocr"] = {"id": settings.public_url(ocr_key), "format": fmt, "profile": profile}
+        canvases.append((canvas_id, on_canvas))
+    if not canvases:
+        store.delete_json([settings.search_index_key(ref)])
+        return False
+    store.put_json(settings.search_index_key(ref), build_index(settings.manifest_url(ref), canvases))
+    log.info("%s: page text for %d of %d page(s)", ref, len(canvases), len(pages))
+    return True
 
 
 def _label(n: int, images, fields: dict, info: EntityInfo) -> str:

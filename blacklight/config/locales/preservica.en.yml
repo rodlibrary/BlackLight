@@ -17,6 +17,7 @@ en:
       csv_link: 'Download CSV'
       full_text_link: 'Download the full text (plain text)'
       dataset_help: 'What’s in a dataset and how to use it'
+      iiif_help_html: 'Copy this address into Mirador, Tropy, Recogito or another IIIF tool. <a href="%{researchers}">How</a>'
     researchers:
       nav: 'For Researchers'
       title: 'For Researchers'
