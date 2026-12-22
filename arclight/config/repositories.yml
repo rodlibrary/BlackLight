@@ -3,7 +3,6 @@
 #
 #   REPOSITORY_ID=uni-scua bin/rails arclight:index_dir DIR=/path/to/ead
 #
-# Fill in the details marked TODO before launch.
 uni-scua:
   name: 'UNI Special Collections and University Archives'
   description: >-
@@ -17,9 +16,21 @@ uni-scua:
     <div class="al-repository-street-address-building">Rod Library, University of Northern Iowa</div>
     <div class="al-repository-street-address-address1">1227 W. 27th St.</div>
     <div class="al-repository-street-address-city_state_zip_country">Cedar Falls, IA 50614</div>
-  visit_note: 'TODO: reading room hours and how to request materials.'
-  # Required: ArcLight's repository page shows this image for every repository
-  # and fails without it. TODO: add the image to the app's public/ folder.
+  # Shown as "Before you visit" on collection pages. Hours vary through the
+  # year; the location and hours page is the current source. Plain text:
+  # [link text](https://...), bare web addresses and email addresses become
+  # links (LinkedText); nothing else is treated as HTML.
+  visit_note: >-
+    Reading room hours vary, so check the
+    [SCUA location and hours page](https://scua.library.uni.edu/about-us/location-hours)
+    before you visit. Usual hours, by appointment only: Monday to Friday, 10:00 am to
+    12:00 pm, and Monday to Thursday, 1:00 to 3:00 pm.
+    [Make an appointment](https://uni.libcal.com/appointments/scua).
+    Walk-in hours: Monday and Wednesday, 3:00 to 4:00 pm. To request materials, email
+    libarchives@uni.edu with the collection name and the box and folder numbers.
+  # Photo of collection materials in the reading room, served from the app's
+  # public/ folder (copied from arclight/public by bin/setup_arclight_app).
   thumbnail_url: '/scua-repository.jpg'
-  # request_types: add an Aeon or form-based request option here once SCUA
-  # chooses one (see the commented examples in ArcLight's own repositories.yml).
+  # Requests are handled by email (see visit_note and contact_html). ArcLight's
+  # request_types support Aeon and Google Forms only; add one here if SCUA
+  # adopts either (see the examples in ArcLight's own repositories.yml).
