@@ -160,7 +160,13 @@
     "has_thumbnail_bsi": false,
     "metadata_format_ssi": "entity",
     "ingest_run_ssi": "demo",
-    "has_coordinates_bsi": false
+    "has_coordinates_bsi": false,
+    "dataset_ssm": [
+      "Full text and metadata (ZIP)|https://media.example.edu/datasets/flood-relief-records-v1.0.zip"
+    ],
+    "dataset_doi_ssim": [
+      "10.5072/zenodo.42"
+    ]
   },
   {
     "id": "preservica-a0000000-0000-4000-8000-000000000002",

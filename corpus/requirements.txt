@@ -1,0 +1,3 @@
+# For python -m corpus (talks to Preservica through pyPreservica). The catalog ingest doesn't need it.
+-r ../requirements.txt
+pyPreservica>=4.3.1

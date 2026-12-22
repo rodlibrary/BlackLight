@@ -83,6 +83,9 @@ class CatalogController < ApplicationController
     config.add_show_field 'full_text_url_ssi', label: 'Full text', helper_method: :render_full_text_link
     config.add_show_field 'file_format_ssim', label: 'File format'
     config.add_show_field 'doi_ssi', label: 'DOI', helper_method: :render_doi_link
+    # Collection pages: the collection's text dataset (python -m corpus; datasets in config.yaml).
+    config.add_show_field 'dataset_ssm', label: 'Download as data', helper_method: :render_dataset_links
+    config.add_show_field 'dataset_doi_ssim', label: 'Dataset DOI', helper_method: :render_doi_link
     config.add_show_field 'identifier_ssim', label: 'Identifier'
     # url_ssi (the item's Preservica page) is the "Open in Preservica" button in MediaPreviewComponent.
     # JSON only: links and context the page shows in other ways (preview, breadcrumbs, map).

@@ -11,6 +11,30 @@ sites do, how they are set up, or what they depend on.
 
 ### Added
 
+- Text datasets ("collections as data"): `python -m corpus` packages a Preservica
+  collection's OCR text and metadata for text mining.
+  - `inspect` reports what OCR a collection has; `build` writes `texts/<id>.txt`,
+    a `metadata.csv` whose `filename` column matches each text exactly, a
+    datasheet `README.txt` (scope, how the text was made, OCR confidence, rights,
+    citation), `CITATION.cff`, the original ALTO/hOCR files and `SHA256SUMS`, and
+    a zip; `zenodo` creates a Zenodo draft with a reserved DOI (never published
+    automatically).
+  - Reads `.txt`, ALTO and hOCR through pyPreservica; public items only; items
+    without an open rights statement are held back unless `--all-rights`.
+  - Collection pages show a "Download as data" link and the dataset DOI
+    (`datasets` in config.yaml); the For Researchers page explains datasets.
+
+### Fixed
+
+- Collection pages, and other record pages without coordinates, failed to load:
+  the item map asked for a view helper before it was rendered. Collection pages
+  also silently missed the digital exhibits that use their items, for the same
+  reason.
+
+## 2026-12-22: Collections as data, finding aids (ArcLight) and bot traffic
+
+### Added
+
 - Collections as data, on the Digital Collections site:
   - **CSV downloads** of any search (`/catalog.csv?q=...`, and a "Download CSV"
     button), up to 1,000 records, one column per field, with spreadsheet formulas
@@ -27,16 +51,7 @@ sites do, how they are set up, or what they depend on.
   - A **For Researchers** page (`/researchers`) on JSON, CSV, metadata downloads,
     full text, IIIF, reuse rights, the site's limits and how to cite.
   - A CI job that generates the Digital Collections app and checks all of these.
-
-### Fixed
-
-- JSON results returned HTML for fields drawn with a helper (links, summaries,
-  formatted text); they now return the stored values, always as lists.
-
-## 2026-12-22: Finding aids (ArcLight) and bot traffic
-
-### Added
-
+  ([#48](https://github.com/rodlibrary/BlackLight/pull/48))
 - Bot-traffic protection for both apps, in `shared/` (copied in by
   `bin/install_shared_overlay`):
   - a dynamic `robots.txt` that keeps crawlers out of search URLs and points them
@@ -77,6 +92,8 @@ sites do, how they are set up, or what they depend on.
 
 ### Fixed
 
+- JSON results returned HTML for fields drawn with a helper (links, summaries,
+  formatted text); they now return the stored values, always as lists. ([#48](https://github.com/rodlibrary/BlackLight/pull/48))
 - The sample finding aid was hidden by the new `ead/` ignore rule; the rule is now
   `/ead/` ([#43](https://github.com/rodlibrary/BlackLight/pull/43)).
 - Generated apps failed to build their CSS because cssbundling-rails installs Dart

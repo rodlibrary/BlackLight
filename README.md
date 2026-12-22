@@ -343,6 +343,13 @@ link to the text file. The **For Researchers** page (`/researchers`) explains th
 site's limits and how to cite. Rights statement names come from `RightsStatement`
 (RightsStatements.org and Creative Commons URIs).
 
+### Text datasets
+
+`python -m corpus` packages a Preservica collection's OCR text and metadata as a
+dataset (texts, `metadata.csv`, a datasheet, checksums) and can send it to Zenodo
+as a draft with a reserved DOI. Collection pages then link to it. See
+[corpus/README.md](corpus/README.md).
+
 ## Bot traffic
 
 Both apps keep record pages open and protect the costly search pages: a dynamic

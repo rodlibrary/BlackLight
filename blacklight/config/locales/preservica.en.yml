@@ -16,6 +16,7 @@ en:
     data:
       csv_link: 'Download CSV'
       full_text_link: 'Download the full text (plain text)'
+      dataset_help: 'What’s in a dataset and how to use it'
     researchers:
       nav: 'For Researchers'
       title: 'For Researchers'

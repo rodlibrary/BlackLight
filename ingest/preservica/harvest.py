@@ -16,7 +16,7 @@ import re
 import xml.etree.ElementTree as ET
 from typing import Iterator
 
-from ..core import Deletion, Record, record_id
+from ..core import Deletion, Record, record_id, safe_url
 from urllib.parse import quote
 
 from ..geo import parse_points
@@ -109,6 +109,25 @@ def load_exhibit_links(location: str | None) -> dict[str, list[dict]]:
     return links
 
 
+def dataset_links(entries: list[dict]) -> dict[str, dict]:
+    """Folder ref -> Solr fields for its published text datasets (the datasets setting):
+    dataset_ssm "Label|URL" for each download, dataset_doi_ssim for each DOI."""
+    out: dict[str, dict] = {}
+    for entry in entries:
+        ref = str(entry.get("folder") or "").strip().lower()
+        url = safe_url(entry.get("url"))
+        doi = str(entry.get("doi") or "").strip()
+        if not ref or not (url or doi):
+            log.warning("datasets entry needs folder and url or doi: %s", entry)
+            continue
+        fields = out.setdefault(ref, {"dataset_ssm": [], "dataset_doi_ssim": []})
+        if url:
+            fields["dataset_ssm"].append(f"{entry.get('label') or 'Text and metadata (ZIP)'}|{url}")
+        if doi:
+            fields["dataset_doi_ssim"].append(doi)
+    return out
+
+
 class Harvester:
     def __init__(self, settings: dict, source: str, client: PreservicaClient | None = None, *,
                  since: str | None = None, dry_run: bool = False, refresh_thumbnails: bool = False):
@@ -141,6 +160,8 @@ class Harvester:
         self.iiif_refs = load_manifest_index(settings.get("iiif_manifest_index_url")) if self.iiif else None
         # Digital exhibits (Omeka S) that feature each record; optional.
         self.exhibit_links = load_exhibit_links(settings.get("exhibit_links_url"))
+        # Text datasets (python -m corpus) published for whole collections, shown on their pages.
+        self.datasets = dataset_links(settings.get("datasets") or [])
         if self.local and not self.hierarchy:
             log.warning("local_metadata needs resolve_hierarchy: true (it reads the Entity API); ignored")
             self.local = []
@@ -338,6 +359,7 @@ class Harvester:
                 "extent_ssm": f["extent"],
                 "digital_origin_ssi": f["digital_origin"],
                 "relation_ssm": f["relations"],
+                **(self.datasets.get(ref.lower(), {}) if is_folder else {}),
                 **local,
             }.items() if v},
         )
