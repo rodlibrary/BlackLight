@@ -145,5 +145,26 @@ class Repository:
                     return out
         return []
 
+    def ocr_files(self, ref: str) -> list[SourceFile]:
+        """Every ALTO or hOCR candidate (.xml, .alto, .hocr, .html) in the active generations of all
+        representations: ocr.pair matches them to the page images."""
+        from .ocr import is_candidate
+
+        asset = self.api.asset(ref)
+        out = []
+        for rep in self.api.representations(asset):
+            name = str(getattr(rep.rep_type, "value", rep.rep_type))
+            for co in self.api.content_objects(rep):
+                gens = [g for g in self.api.generations(co) if g.active] or self.api.generations(co)
+                for b in (gens[-1].bitstreams if gens else []) or []:
+                    if is_candidate(b.filename):
+                        out.append(SourceFile(content_object=co.reference, filename=b.filename,
+                                              length=int(b.length or 0), fixity=dict(b.fixity or {}),
+                                              representation=name, handle=b))
+        return out
+
+    def read(self, f: SourceFile) -> bytes:
+        return self.api.bitstream_bytes(f.handle).getvalue()
+
     def download(self, f: SourceFile, path: str) -> None:
         self.api.bitstream_content(f.handle, path)

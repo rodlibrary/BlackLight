@@ -46,6 +46,33 @@ Preservica ── webhook ──► API Gateway ─► webhook Lambda ─┐  (c
   run. It skips unchanged items, and rewrites only the manifest when just the metadata changed. To rebuild everything after a change to the conversion or the manifest,
   bump `PIPELINE_VERSION` in `settings.py`.
 
+## Page text and searching inside items (optional)
+
+Set the stack parameter `ContentSearch` to `true` to publish each page's OCR with its manifest
+and make items searchable. For every public image item, the converter:
+
+- finds the item's **ALTO XML or hOCR** files in any representation, and matches each to its page
+  image: the same content object first, then the same file name (`p0001.tif` and
+  `p0001_alto.xml`), then page order when the counts match;
+- scales each word's box to the page image (ALTO's own page size gives the scale, whatever its
+  units);
+- writes, per page, a **text annotation page** (`/text/<uuid>/0001.json`: each line's text,
+  placed on the image) and a public copy of the **OCR file** (`/text/<uuid>/0001.xml`, or
+  `.hocr`), linked from the canvas as `annotations` and `seeAlso`;
+- writes one **word index** (`search/<uuid>.json` in the public bucket, not served) and adds the
+  **IIIF Content Search** services to the manifest: `SearchService2` at `/search/2/<uuid>` and,
+  for Mirador 3 and Universal Viewer, `SearchService1` at `/search/1/<uuid>`.
+
+The search Lambda answers `GET /search/{1|2}/<uuid>?q=words` through CloudFront (answers are
+cached for five minutes per query). It matches whole words, ignoring case, accents and
+punctuation at the ends of words; several words are a phrase, highlighted line by line. Each
+match comes with the words around it.
+
+Turning `ContentSearch` on, or new OCR in Preservica, rewrites manifests and page text without
+re-tiling images. Withdrawn items lose their page text and index with their manifest. Items
+without OCR are published as before, without search. On the Digital Collections site, set
+`IIIF_CONTENT_SEARCH=true` so the For Researchers page describes searching inside items.
+
 ## Deploying (IT)
 
 You need the AWS SAM CLI, Docker, and an AWS account.
@@ -111,6 +138,8 @@ The costs to watch are:
 - **S3 storage for the tiled TIFFs:** roughly the size of the access copies.
 - **CloudFront delivery:** this rises with use, since deep zooming fetches many tiles.
 - **Lambda conversion time:** mostly one-time, plus a little each night for the check.
+- **Search (if `ContentSearch` is on):** one small Lambda call per uncached query, and the word
+  indexes and page text in S3 (a few percent of the tiles' size).
 
 The queue, the webhook and the manifests cost very little.
 

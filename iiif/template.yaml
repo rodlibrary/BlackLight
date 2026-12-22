@@ -57,6 +57,17 @@ Parameters:
     Default: 5
     MinValue: 2
     Description: Converters running at once; keeps the load on Preservica's API modest
+  ContentSearch:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: >
+      "true" publishes each page's ALTO/hOCR text with its manifest and makes items searchable
+      (IIIF Content Search at /search/...). Turning it on rewrites manifests; it doesn't re-tile images.
+  TextLanguage:
+    Type: String
+    Default: en
+    Description: Language code given to the page text annotations
   ReconcileSchedule:
     Type: String
     Default: "cron(0 6 * * ? *)"
@@ -87,6 +98,8 @@ Globals:
         PUBLIC_BUCKET: !Ref PublicBucket
         DISTRIBUTION_ID: !Ref Distribution
         QUEUE_URL: !Ref ConvertQueue
+        CONTENT_SEARCH: !Ref ContentSearch
+        TEXT_LANGUAGE: !Ref TextLanguage
 
 Resources:
   # ---------------------------------------------------------------- storage
@@ -124,11 +137,13 @@ Resources:
       Bucket: !Ref PublicBucket
       PolicyDocument:
         Statement:
-          - Sid: CloudFrontReadsManifestsOnly
+          - Sid: CloudFrontReadsManifestsAndPageText
             Effect: Allow
             Principal: {Service: cloudfront.amazonaws.com}
             Action: s3:GetObject
-            Resource: !Sub "${PublicBucket.Arn}/manifests/*"
+            Resource:
+              - !Sub "${PublicBucket.Arn}/manifests/*"
+              - !Sub "${PublicBucket.Arn}/text/*"
             Condition:
               StringEquals:
                 AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
@@ -232,6 +247,45 @@ Resources:
       DockerContext: ..
       DockerTag: python3.12-v1
 
+  SearchFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Description: IIIF Content Search 1.0 and 2.0 over each item's page text (search/<uuid>.json)
+      ImageConfig: {Command: ["preservica_iiif.handlers.search"]}
+      MemorySize: 512
+      Timeout: 10
+      Policies:
+        - S3ReadPolicy: {BucketName: !Ref PublicBucket}
+      Events:
+        Search:
+          Type: HttpApi
+          Properties:
+            Path: /search/{version}/{ref}
+            Method: GET
+    Metadata:
+      Dockerfile: iiif/Dockerfile
+      DockerContext: ..
+      DockerTag: python3.12-v1
+
+  # Search answers vary only by the q parameter; cache them for five minutes.
+  SearchCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub "${AWS::StackName}-search"
+        DefaultTTL: 300
+        MinTTL: 0
+        MaxTTL: 3600
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: true
+          EnableAcceptEncodingBrotli: true
+          HeadersConfig: {HeaderBehavior: none}
+          CookiesConfig: {CookieBehavior: none}
+          QueryStringsConfig:
+            QueryStringBehavior: whitelist
+            QueryStrings: [q]
+
   # ---------------------------------------------------------------- serverless-iiif (Samvera)
   # Serves /iiif/2/{id} and /iiif/3/{id} from TilesBucket, where {id} is the key minus ".tif".
   ServerlessIiif:
@@ -278,6 +332,11 @@ Resources:
             DomainName: !GetAtt PublicBucket.RegionalDomainName
             OriginAccessControlId: !GetAtt ManifestsOriginAccess.Id
             S3OriginConfig: {OriginAccessIdentity: ""}
+          - Id: search
+            DomainName: !Sub "${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
           - Id: images
             DomainName: !If
               - CreateServerlessIiif
@@ -294,6 +353,13 @@ Resources:
           CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6          # Managed-CachingOptimized
           ResponseHeadersPolicyId: 60669652-455b-4ae9-85a4-c4c02393f86c # Managed-SimpleCORS
         CacheBehaviors:
+          - PathPattern: /search/*
+            TargetOriginId: search
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            Compress: true
+            CachePolicyId: !Ref SearchCachePolicy
+            ResponseHeadersPolicyId: 60669652-455b-4ae9-85a4-c4c02393f86c
           - PathPattern: /iiif/*
             TargetOriginId: images
             ViewerProtocolPolicy: redirect-to-https
@@ -327,6 +393,9 @@ Outputs:
       - HasDomain
       - !Sub "https://${DomainName}/manifests/index.json"
       - !Sub "https://${Distribution.DomainName}/manifests/index.json"
+  SearchServiceBase:
+    Description: IIIF Content Search, /search/2/{uuid}?q=... (and /search/1/...); set ContentSearch to true to use it
+    Value: !If [HasDomain, !Sub "https://${DomainName}/search", !Sub "https://${Distribution.DomainName}/search"]
   DistributionId:
     Value: !Ref Distribution
   DeadLetterQueueUrl:

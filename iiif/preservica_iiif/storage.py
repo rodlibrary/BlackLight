@@ -37,6 +37,16 @@ class LocalStore:
         p = self.public / key
         return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
+    def put_bytes(self, key: str, data: bytes, content_type: str) -> None:
+        p = self.public / key
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(data)
+
+    def delete_prefix(self, prefix: str) -> None:
+        base = self.public / prefix
+        if base.is_dir():
+            shutil.rmtree(base)
+
     def head(self, key: str) -> dict | None:
         p = Path(f"{self.public / key}.meta.json")
         return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
@@ -96,6 +106,13 @@ class S3Store:
             return json.loads(self.s3.get_object(Bucket=self.public_bucket, Key=key)["Body"].read())
         except self.s3.exceptions.NoSuchKey:
             return None
+
+    def put_bytes(self, key: str, data: bytes, content_type: str) -> None:
+        self.s3.put_object(Bucket=self.public_bucket, Key=key, ContentType=content_type,
+                           CacheControl="public, max-age=3600", Body=data)
+
+    def delete_prefix(self, prefix: str) -> None:
+        self._delete(self.public_bucket, self._list(self.public_bucket, prefix))
 
     def head(self, key: str) -> dict | None:
         from botocore.exceptions import ClientError

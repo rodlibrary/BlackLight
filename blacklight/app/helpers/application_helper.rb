@@ -110,6 +110,16 @@ module ApplicationHelper
     safe_join([safe_join(links, tag.br), tag.br, link_to(t('preservica.data.dataset_help'), researchers_path)])
   end
 
+  # Field helper: the IIIF manifest's address, to copy into Mirador, Tropy, Recogito and other IIIF tools.
+  def render_iiif_manifest_link(value:, **)
+    url = safe_url(Array(value).first)
+    return '' unless url
+
+    safe_join([link_to(url, url, class: 'text-break'), tag.br,
+               tag.small(t('preservica.data.iiif_help_html', researchers: researchers_path(anchor: 'iiif')),
+                         class: 'text-body-secondary')])
+  end
+
   # Field helper: download link for the record's plain-text OCR or transcript.
   def render_full_text_link(value:, **)
     url = safe_url(Array(value).first)

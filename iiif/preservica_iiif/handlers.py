@@ -1,4 +1,4 @@
-"""AWS Lambda entry points: webhook (API Gateway), convert (SQS) and reconcile (EventBridge schedule)."""
+"""AWS Lambda entry points: webhook and search (API Gateway), convert (SQS) and reconcile (EventBridge schedule)."""
 from __future__ import annotations
 
 import json
@@ -69,6 +69,22 @@ def convert(event, context):
             log.exception("failed: %s", record.get("body"))
             failures.append({"itemIdentifier": record["messageId"]})
     return {"batchItemFailures": failures}
+
+
+@lru_cache(maxsize=1)
+def _search_context():
+    """Search needs only the public bucket: no Preservica login."""
+    from .storage import S3Store
+
+    return Settings.from_env(), S3Store(os.environ["TILES_BUCKET"], os.environ["PUBLIC_BUCKET"])
+
+
+def search(event, context):
+    """IIIF Content Search (API Gateway): GET /search/{version}/{ref}?q=..."""
+    from .search import handle
+
+    settings, store = _search_context()
+    return handle(event, store, settings)
 
 
 def reconcile(event, context):
