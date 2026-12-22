@@ -8,6 +8,11 @@ A public search and browse site for the collections in Preservica (and additiona
   - the Content API for thumbnails, cached as static files
 - **Apache Solr** (`solr/conf`): the index, with a configset based on Blacklight's
 - **Blacklight 9 on Rails** (`blacklight/`): the discovery interface
+- **ArcLight 2 on Rails** (`arclight/`): a separate finding-aids site for Special
+  Collections & University Archives (SCUA), fed by a published-EAD export from
+  ArchivesSpace (`ingest/archivesspace/`), on the same Solr server in its own core
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed and when.
 
 It grew out of the Preservica adapter in
 [UnifiedSearch](https://github.com/rodlibrary/UnifiedSearch) and keeps its
@@ -70,7 +75,9 @@ blacklight/                 files copied into the generated Rails app
 bin/setup_blacklight_app    generates the app and copies the overlay
 arclight/                   files copied into the finding-aids (ArcLight) app
   template.rb               Rails template (ArcLight 2 from github.com/rodlibrary/arclight, Blacklight 9)
-  config/repositories.yml   SCUA's repository details
+  config/repositories.yml   SCUA's name, address, contact, reading room hours and requests
+  app/                      clickable links in "Before you visit" (LinkedText, FindingAidsHelper)
+  public/                   repository photo
 bin/setup_arclight_app      generates the finding-aids app and copies its overlay
 samples/ead/                an invented finding aid for testing the ArcLight app
 docs/arclight.md            finding aids: setup, ArchivesSpace export, indexing, upgrades
@@ -78,15 +85,19 @@ samples/demo-docs.json      seven invented records for trying the interface
 docs/solr-fields.md         field profile
 docs/accessibility.md       WCAG 2.1 AA checks, fixes and what still needs testing
 tests/                      pytest suite (no network or Solr needed)
+test/                       Ruby unit tests for the Blacklight and ArcLight overlays
+CHANGELOG.md                what changed and when
 iiif/                       serverless IIIF pipeline on AWS (see iiif/README.md)
 ```
 
 ## Requirements
 
 - Python 3.10 or later
-- Ruby 3.2 or later and Rails 8 (Blacklight 9 supports Rails 7.2 and 8)
+- Ruby 3.3 or later and Rails 8.1 (Blacklight 9 needs Ruby 3.2+ and Rails 7.2+;
+  the ArcLight app needs Ruby 3.3+ and Rails 8.1+, so use those for both)
 - Docker (for Solr), or Java 17+ to run Solr with `solr_wrapper`
-- Node.js 20 and Yarn, Git
+- Node.js LTS (22 or 24) and Yarn, Git. Both setup scripts pin Dart Sass 1.x, because
+  Bootstrap 5 doesn't compile with Sass 2
 
 ## Quick start
 
@@ -95,6 +106,9 @@ iiif/                       serverless IIIF pipeline on AWS (see iiif/README.md)
 ```shell
 docker compose up -d solr          # http://localhost:8983/solr/#/preservica (and #/arclight)
 ```
+
+This creates two cores on first start: `preservica` (this site, from `solr/conf`) and
+`arclight` (finding aids, from `solr/arclight/conf`). Existing cores and their data are kept.
 
 ### 2. Blacklight
 
@@ -167,12 +181,24 @@ first and indexes nothing from a batch with errors; rows whose `access_status` i
 are skipped, OCR and transcript text become searchable, and VTT files are offered as captions.
 Each run is a full run of the digital assets, and its sweep removes only `digital_assets` records.
 
-### 4. Tests
+### 4. Finding aids (optional)
+
+See [Finding aids (ArcLight)](#finding-aids-arclight) below.
+
+### 5. Tests
 
 ```shell
 pip install -r requirements-dev.txt
-python -m pytest
+python -m pytest                                    # ingest, including the ArchivesSpace export
+ruby test/blacklight/indexed_sources_test.rb         # Ruby unit tests run outside Rails
+ruby test/blacklight/metadata_export_test.rb
+ruby test/blacklight/exhibit_link_test.rb
+ruby test/arclight/linked_text_test.rb
 ```
+
+GitHub Actions also starts Solr with both cores and queries the demo records, and generates the
+finding-aids app from its template, indexes `samples/ead/demo-flood-papers.xml` and loads its
+pages.
 
 ## Configuration highlights
 
@@ -271,18 +297,43 @@ the map overlay); everything else keeps the Open in Preservica hand-off.
 ## Finding aids (ArcLight)
 
 SCUA's finding aids from ArchivesSpace get their own small ArcLight app beside this
-site, on the same Solr server in an `arclight` core. ArcLight 2 uses Blacklight 9, like
-this site, and needs Ruby 3.3+ and Rails 8.1+. See [docs/arclight.md](docs/arclight.md).
+site, on the same Solr server in an `arclight` core (Phase 3d of the Digital Collections
+plan). ArcLight comes from the library's fork,
+[rodlibrary/arclight](https://github.com/rodlibrary/arclight), pinned to one commit
+(2.0.0.rc1) in `arclight/template.rb`. The fork is kept as an unchanged copy of upstream;
+local changes live in `arclight/` here. ArcLight 2 uses Blacklight 9, like this site.
+Full guide: [docs/arclight.md](docs/arclight.md).
 
 ```shell
-bin/setup_arclight_app                               # creates arclight_app/
-python -m ingest.archivesspace --out ead/            # ASPACE_* environment variables
-cd arclight_app && REPOSITORY_ID=uni-scua bin/rails arclight:index_dir DIR=../ead
+bin/setup_arclight_app                               # creates arclight_app/ and copies arclight/ into it
+
+# Export published finding aids. Credentials come from the environment, never a file.
+export ASPACE_API_URL=https://<archivesspace-host>/api
+export ASPACE_USERNAME=...                           # read-only API user
+export ASPACE_PASSWORD=...
+python -m ingest.archivesspace --out ead/            # --since <Unix time> for changes only
+
+cd arclight_app
+REPOSITORY_ID=uni-scua bin/rails arclight:index_dir DIR=../ead
+bin/dev -p 3001                                      # http://localhost:3001
 ```
+
+- **The export** asks ArchivesSpace for published content only, skips unpublished or
+  suppressed resources and those without an EAD ID, and on full runs lists withdrawn
+  finding aids in `ead/withdrawn.txt` for removal from Solr.
+- **SCUA's details** (name, address, phone, email, reading room hours, how to request
+  materials) are in `arclight/config/repositories.yml`. In `visit_note`, write links as
+  `[link text](https://...)`; bare web and email addresses become links too. Hours vary, so
+  keep them in step with SCUA's [location and hours page](https://scua.library.uni.edu/about-us/location-hours).
+- **The repository photo** is `arclight/public/scua-repository.jpg`.
+- **Upgrading ArcLight**: sync the fork, change `ARCLIGHT_REF`, and refresh
+  `solr/arclight/conf` at the same commit (see `solr/arclight/README.md`).
 
 ## Deployment notes
 
-- Keep Solr on a private network; only the Rails app should reach it.
+- Keep Solr on a private network; only the Rails apps should reach it.
 - Serve `public/thumbnails` (or a CDN copy) as static files.
 - Run the ingest from cron or a scheduler with the environment variables set,
   on the same host as the thumbnail folder.
+- Run the ArchivesSpace export and indexing on a schedule too: changes nightly
+  (`--since`), with a weekly full run so withdrawn finding aids are removed.
