@@ -1,0 +1,22 @@
+# Repositories shown on the finding-aids home page. The key (uni-scua) is the
+# REPOSITORY_ID used when indexing EAD:
+#
+#   REPOSITORY_ID=uni-scua bin/rails arclight:index_dir DIR=/path/to/ead
+#
+# Fill in the contact and request details marked TODO before launch.
+uni-scua:
+  name: 'University of Northern Iowa. Rod Library Special Collections & University Archives'
+  description: >-
+    Special Collections & University Archives (SCUA) collects, preserves and
+    provides access to rare books, manuscripts, university records and other
+    primary sources documenting the University of Northern Iowa and the region.
+  contact_html: |
+    <div class="al-repository-contact-info">TODO: SCUA email address and phone number</div>
+  location_html: |
+    <div class="al-repository-street-address-building">Rod Library</div>
+    <div class="al-repository-street-address-address1">TODO: street address</div>
+    <div class="al-repository-street-address-city_state_zip_country">Cedar Falls, IA, USA</div>
+  visit_note: 'TODO: reading room hours and how to request materials.'
+  # thumbnail_url: an image of Rod Library, served from our own site.
+  # request_types: add an Aeon or form-based request option here once SCUA
+  # chooses one (see the commented examples in ArcLight's own repositories.yml).

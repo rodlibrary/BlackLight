@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Generate the finding-aids (ArcLight) app (once) and copy this repository's
+# overlay into it.
+#
+#   bin/setup_arclight_app [APP_DIR]      default APP_DIR: arclight_app
+#
+# Needs Ruby 3.3+, Rails 8.1+, Node.js LTS and Yarn. Safe to rerun: an existing
+# app is kept and only the overlay files are copied again.
+set -euo pipefail
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+APP_DIR="${1:-arclight_app}"
+
+if [[ ! -d "$APP_DIR" ]]; then
+  echo "Creating Rails app in $APP_DIR ..."
+  rails new "$APP_DIR" --css bootstrap -m "$REPO_DIR/arclight/template.rb"
+else
+  echo "Using existing app in $APP_DIR"
+fi
+APP_DIR="$(cd "$APP_DIR" && pwd)"
+
+echo "Copying overlay files ..."
+cp -R "$REPO_DIR/arclight/config/." "$APP_DIR/config/"
+
+# The Digital Collections stylesheet (focus rings, reflow, reduced motion), so
+# both sites look and behave the same. Imported once, after ArcLight's.
+mkdir -p "$APP_DIR/app/assets/stylesheets"
+cp "$REPO_DIR/blacklight/app/assets/stylesheets/digital_collections.scss" "$APP_DIR/app/assets/stylesheets/"
+for SHEET in "$APP_DIR/app/assets/stylesheets/application.bootstrap.scss" "$APP_DIR/app/assets/stylesheets/application.scss"; do
+  if [[ -f "$SHEET" ]] && ! grep -q "digital_collections" "$SHEET"; then
+    printf '\n@import "digital_collections";\n' >> "$SHEET"
+    break
+  fi
+done
+
+# Point the app at the 'arclight' core (SOLR_URL still overrides it).
+if [[ -f "$APP_DIR/config/blacklight.yml" ]]; then
+  sed -i.bak 's#/solr/blacklight-core#/solr/arclight#g' "$APP_DIR/config/blacklight.yml" && rm -f "$APP_DIR/config/blacklight.yml.bak"
+fi
+
+# solr_wrapper (bundle exec solr_wrapper) runs Solr with this repository's ArcLight configset.
+cat > "$APP_DIR/.solr_wrapper.yml" <<EOF
+# Written by bin/setup_arclight_app. Uses the configset in $REPO_DIR/solr/arclight/conf.
+env:
+  SOLR_MODULES: analysis-extras
+collection:
+  dir: $REPO_DIR/solr/arclight/
+  name: arclight
+EOF
+
+cat <<EOF
+
+Done. Next:
+  docker compose up -d solr                       # from $REPO_DIR: starts the preservica and arclight cores
+  python -m ingest.archivesspace --out ead/       # from $REPO_DIR: export published EAD (see docs/arclight.md)
+  cd $APP_DIR
+  REPOSITORY_ID=uni-scua bin/rails arclight:index_dir DIR=$REPO_DIR/ead
+  bin/rails server -p 3001                        # http://localhost:3001
+EOF
