@@ -13,6 +13,7 @@ import sys
 
 HTML = re.compile(r"<(a|p|span|br|div)\b", re.I)
 NOC_US = "http://rightsstatements.org/vocab/NoC-US/1.0/"
+SANDBAG = "preservica-a0000000-0000-4000-8000-000000000002"   # the demo record with a rights statement
 
 
 def fail(msg):
@@ -37,7 +38,7 @@ def check_search(path):
         fail("no search results")
     for doc in data:
         check_attributes(doc["attributes"], doc["id"])
-    sandbag = next((d for d in data if d["id"].endswith("0002") and d["type"]), None)
+    sandbag = next((d for d in data if d["id"] == SANDBAG), None)
     attrs = (sandbag or {}).get("attributes", {})
     if attrs.get("rights_uri_ssi", {}).get("attributes", {}).get("value") != [NOC_US]:
         fail(f"search result lacks the rights URI: {json.dumps(attrs)[:500]}")
@@ -62,7 +63,7 @@ def check_csv(path):
         fail("empty CSV")
     if list(rows[0])[:3] != ["id", "url", "title"]:
         fail(f"unexpected CSV header: {list(rows[0])}")
-    sandbag = [r for r in rows if r["id"].endswith("0002") and r["id"].startswith("preservica-a")]
+    sandbag = [r for r in rows if r["id"] == SANDBAG]
     if not sandbag or sandbag[0]["rights_statement"] != "No Copyright - United States":
         fail(f"CSV row lacks the rights statement: {sandbag}")
     if not sandbag[0]["url"].startswith("http"):
