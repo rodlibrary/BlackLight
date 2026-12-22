@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Copy the code both apps share (shared/: bot protection, robots.txt, sitemaps)
+# into a generated app. Called by bin/setup_blacklight_app and bin/setup_arclight_app.
+#
+#   bin/install_shared_overlay APP_DIR
+set -euo pipefail
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+APP_DIR="$1"
+
+cp -R "$REPO_DIR/shared/app/." "$APP_DIR/app/"
+cp -R "$REPO_DIR/shared/config/." "$APP_DIR/config/"
+
+# robots.txt is served by RobotsController (with the Sitemap line); Rails's static one would win.
+rm -f "$APP_DIR/public/robots.txt"
+
+ROUTES="$APP_DIR/config/routes.rb"
+if ! grep -q "robots#show" "$ROUTES"; then
+  ruby -e '
+    routes, snippet = File.read(ARGV[0]), File.read(ARGV[1])
+    abort "routes.rb has no draw block" unless routes.sub!(/^Rails\.application\.routes\.draw do\n/) { |m| m + snippet }
+    File.write(ARGV[0], routes)
+  ' "$ROUTES" "$REPO_DIR/shared/routes.snippet"
+fi

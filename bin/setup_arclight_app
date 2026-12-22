@@ -20,6 +20,7 @@ fi
 APP_DIR="$(cd "$APP_DIR" && pwd)"
 
 echo "Copying overlay files ..."
+"$REPO_DIR/bin/install_shared_overlay" "$APP_DIR"   # bot protection, robots.txt, sitemaps
 cp -R "$REPO_DIR/arclight/app/." "$APP_DIR/app/"
 cp -R "$REPO_DIR/arclight/config/." "$APP_DIR/config/"
 cp -R "$REPO_DIR/arclight/public/." "$APP_DIR/public/"

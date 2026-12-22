@@ -1,0 +1,3 @@
+  get 'robots.:format', to: 'robots#show', constraints: { format: 'txt' }, as: :robots
+  get 'sitemap.:format', to: 'sitemaps#index', constraints: { format: 'xml' }, as: :sitemap_index
+  get 'sitemap/:page.:format', to: 'sitemaps#show', constraints: { page: /\d+/, format: 'xml' }, as: :sitemap_page

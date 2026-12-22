@@ -9,6 +9,21 @@ sites do, how they are set up, or what they depend on.
 
 ## Unreleased
 
+### Added
+
+- Bot-traffic protection for both apps, in `shared/` (copied in by
+  `bin/install_shared_overlay`):
+  - a dynamic `robots.txt` that keeps crawlers out of search URLs and points them
+    at a new sitemap (`/sitemap.xml`; the finding-aids app lists collections);
+  - runaway searches refused: results past page 50, more than 12 filters, or a
+    facet list past page 20;
+  - searches rate-limited to 60 a minute per network, with trusted networks
+    exempt; record pages are never limited;
+  - "per page" capped at 50, a 5-second Solr time limit, and `noindex` on search
+    result pages.
+  Settings are `BOT_*` environment variables. `docs/bot-traffic.md` covers these
+  and the campus (Anubis or Turnstile) and AWS (CloudFront, WAF) layers.
+
 ## 2026-12-22: Finding aids (ArcLight)
 
 ### Added

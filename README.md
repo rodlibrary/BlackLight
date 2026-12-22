@@ -79,6 +79,9 @@ arclight/                   files copied into the finding-aids (ArcLight) app
   app/                      clickable links in "Before you visit" (LinkedText, FindingAidsHelper)
   public/                   repository photo
 bin/setup_arclight_app      generates the finding-aids app and copies its overlay
+shared/                     code both apps get: bot protection, robots.txt, sitemaps
+bin/install_shared_overlay  copies shared/ into an app (called by both setup scripts)
+docs/bot-traffic.md         limiting bot traffic: in the apps, on the campus VMs and on AWS
 samples/ead/                an invented finding aid for testing the ArcLight app
 docs/arclight.md            finding aids: setup, ArchivesSpace export, indexing, upgrades
 samples/demo-docs.json      seven invented records for trying the interface
@@ -194,6 +197,7 @@ ruby test/blacklight/indexed_sources_test.rb         # Ruby unit tests run outsi
 ruby test/blacklight/metadata_export_test.rb
 ruby test/blacklight/exhibit_link_test.rb
 ruby test/arclight/linked_text_test.rb
+ruby test/shared/bot_protection_rules_test.rb
 ```
 
 GitHub Actions also starts Solr with both cores and queries the demo records, and generates the
@@ -329,9 +333,21 @@ bin/dev -p 3001                                      # http://localhost:3001
 - **Upgrading ArcLight**: sync the fork, change `ARCLIGHT_REF`, and refresh
   `solr/arclight/conf` at the same commit (see `solr/arclight/README.md`).
 
+## Bot traffic
+
+Both apps keep record pages open and protect the costly search pages: a dynamic
+`robots.txt` and a sitemap steer polite crawlers away from searches, runaway searches
+(very deep pages, piles of filters) are refused, and searches are rate-limited per network,
+with trusted networks such as campus exempt. Settings are environment variables
+(`BOT_RATE_LIMIT`, `BOT_TRUSTED_NETWORKS`, `BOT_CONTACT`, ...). The campus and AWS
+layers (a challenge proxy, CloudFront caching, AWS WAF) are in
+[docs/bot-traffic.md](docs/bot-traffic.md).
+
 ## Deployment notes
 
 - Keep Solr on a private network; only the Rails apps should reach it.
+- Set `BOT_TRUSTED_NETWORKS` (campus ranges) and `BOT_CONTACT`, and give the apps a
+  production cache so the search rate limit works (see docs/bot-traffic.md).
 - Serve `public/thumbnails` (or a CDN copy) as static files.
 - Run the ingest from cron or a scheduler with the environment variables set,
   on the same host as the thumbnail folder.
