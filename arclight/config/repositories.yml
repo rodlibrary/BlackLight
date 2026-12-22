@@ -17,14 +17,17 @@ uni-scua:
     <div class="al-repository-street-address-address1">1227 W. 27th St.</div>
     <div class="al-repository-street-address-city_state_zip_country">Cedar Falls, IA 50614</div>
   # Shown as "Before you visit" on collection pages. Hours vary through the
-  # year; the location and hours page is the current source.
+  # year; the location and hours page is the current source. Plain text:
+  # [link text](https://...), bare web addresses and email addresses become
+  # links (LinkedText); nothing else is treated as HTML.
   visit_note: >-
-    Reading room hours vary; check https://scua.library.uni.edu/about-us/location-hours
+    Reading room hours vary, so check the
+    [SCUA location and hours page](https://scua.library.uni.edu/about-us/location-hours)
     before you visit. Usual hours, by appointment only: Monday to Friday, 10:00 am to
-    12:00 pm, and Monday to Thursday, 1:00 to 3:00 pm. Make an appointment at
-    https://uni.libcal.com/appointments/scua. Walk-in hours: Monday and Wednesday,
-    3:00 to 4:00 pm. To request materials, email libarchives@uni.edu with the
-    collection name and the box and folder numbers.
+    12:00 pm, and Monday to Thursday, 1:00 to 3:00 pm.
+    [Make an appointment](https://uni.libcal.com/appointments/scua).
+    Walk-in hours: Monday and Wednesday, 3:00 to 4:00 pm. To request materials, email
+    libarchives@uni.edu with the collection name and the box and folder numbers.
   # Photo of collection materials in the reading room, served from the app's
   # public/ folder (copied from arclight/public by bin/setup_arclight_app).
   thumbnail_url: '/scua-repository.jpg'

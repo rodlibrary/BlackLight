@@ -8,7 +8,7 @@ the Digital Collections site, on the same Solr server, in a separate core.
 | Part | Where |
 |---|---|
 | ArcLight engine | the library's fork, github.com/rodlibrary/arclight, pinned in `arclight/template.rb` |
-| App overlay | `arclight/` (repository details, site name), copied in by `bin/setup_arclight_app` |
+| App overlay | `arclight/` (repository details, site name, photo, clickable visit-note links), copied in by `bin/setup_arclight_app` |
 | Solr core | `arclight`, from `solr/arclight/conf` (a copy of the fork's configset) |
 | EAD export | `python -m ingest.archivesspace` (`ingest/archivesspace/`) |
 | Sample EAD | `samples/ead/demo-flood-papers.xml` (invented, for tests) |
@@ -79,9 +79,11 @@ Then index:
 
 ## Before launch
 
-- Keep the reading room hours in `arclight/config/repositories.yml` in step with
+- Keep the reading room hours (`visit_note`) in `arclight/config/repositories.yml` in step with
   https://scua.library.uni.edu/about-us/location-hours. Requests go by email; if SCUA
-  adopts Aeon or a form, add it as a `request_types` entry.
+  adopts Aeon or a form, add it as a `request_types` entry. In `visit_note`,
+  write links as `[link text](https://...)`; bare web and email addresses
+  become links too.
 - Add a "View finding aid" link on Digital Collections item pages for items that
   belong to a collection, and optionally index collection-level records into the
   `preservica` core so the main search finds finding aids.

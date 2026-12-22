@@ -20,6 +20,7 @@ fi
 APP_DIR="$(cd "$APP_DIR" && pwd)"
 
 echo "Copying overlay files ..."
+cp -R "$REPO_DIR/arclight/app/." "$APP_DIR/app/"
 cp -R "$REPO_DIR/arclight/config/." "$APP_DIR/config/"
 cp -R "$REPO_DIR/arclight/public/." "$APP_DIR/public/"
 
@@ -33,6 +34,13 @@ for SHEET in "$APP_DIR/app/assets/stylesheets/application.bootstrap.scss" "$APP_
     break
   fi
 done
+
+# Show "Before you visit" (visit_note in repositories.yml) with clickable links.
+CONTROLLER="$APP_DIR/app/controllers/catalog_controller.rb"
+if ! grep -q "link_visit_note" "$CONTROLLER"; then
+  sed -i.bak "s/\(config.add_in_person_field 'before_you_visit',.*visit_note }\)$/\1, helper_method: :link_visit_note/" "$CONTROLLER" && rm -f "$CONTROLLER.bak"
+  grep -q "link_visit_note" "$CONTROLLER" || echo "Warning: couldn't add the visit_note links to $CONTROLLER; see docs/arclight.md" >&2
+fi
 
 # Point the app at the 'arclight' core (SOLR_URL still overrides it).
 if [[ -f "$APP_DIR/config/blacklight.yml" ]]; then

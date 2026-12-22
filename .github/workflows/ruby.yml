@@ -33,6 +33,8 @@ jobs:
       run: ruby test/blacklight/metadata_export_test.rb
     - name: Unit test (digital exhibit links)
       run: ruby test/blacklight/exhibit_link_test.rb
+    - name: Unit test (finding-aids visit note links)
+      run: ruby test/arclight/linked_text_test.rb
     - name: Check ERB templates compile
       run: |
         for f in $(find blacklight -name '*.erb'); do
@@ -131,6 +133,8 @@ jobs:
         curl -fsS http://localhost:3001/ | grep -q 'UNI Special Collections and University Archives'
         curl -fsS http://localhost:3001/catalog/demo-flood-papers | grep -q 'Demo Flood Papers'
         curl -fsS http://localhost:3001/catalog/demo-flood-papers | grep -q 'Walk-in hours'   # visit_note
+        curl -fsS http://localhost:3001/catalog/demo-flood-papers | grep -q 'href="https://uni.libcal.com/appointments/scua"'
+        curl -fsS http://localhost:3001/catalog/demo-flood-papers | grep -q 'href="mailto:libarchives@uni.edu"'
         curl -fsSI http://localhost:3001/scua-repository.jpg | grep -qi 'content-type: image/jpeg'
         grep -q 'focus-visible' app/assets/builds/application.css   # shared Digital Collections stylesheet compiled in
     - name: Show the Rails log
