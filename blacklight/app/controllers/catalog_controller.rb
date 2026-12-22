@@ -6,6 +6,7 @@
 # (ingest/core.py, docs/solr-fields.md). Keep the two in step.
 class CatalogController < ApplicationController
   include Blacklight::Catalog
+  helper_method :data_request?
 
   # Weighted fields for the "All fields" search. Set explicitly so Blacklight
   # doesn't depend on the Solr handler defaults.
@@ -191,6 +192,13 @@ class CatalogController < ApplicationController
   end
 
   private
+
+  # True for JSON and CSV requests. Fields marked `if: :data_request?` (Blacklight evaluates these on
+  # the controller) appear only there, so machine-readable results carry identifiers, rights and links
+  # the page doesn't show.
+  def data_request?(*)
+    %w[json csv].include?(params[:format].to_s)
+  end
 
   # /catalog.csv?q=...: the search's results (not just one page), up to CSV_MAX_ROWS, fetched from
   # Solr in batches of CSV_BATCH. Counts as one search for the rate limit (BotProtection).

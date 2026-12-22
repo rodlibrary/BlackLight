@@ -83,12 +83,6 @@ module ApplicationHelper
     safe_join(links, tag.br)
   end
 
-  # True for JSON and CSV requests. Fields marked `if: :data_request?` appear only in those,
-  # so machine-readable results carry identifiers, rights and links that the page doesn't show.
-  def data_request?(*)
-    %w[json csv].include?(params[:format].to_s)
-  end
-
   # Field helper: the rights statement's name, linked to its RightsStatements.org or Creative
   # Commons page (the URI itself when the name isn't known).
   def render_rights_statement(value:, **)
