@@ -87,8 +87,11 @@ export PRESERVICA_SERVER=uni.preservica.com PRESERVICA_TENANT=... \
    ```
 
    This reserves a DOI, writes it into `README.txt` and `CITATION.cff`, zips the dataset and
-   uploads it. Review the draft on Zenodo (title, description, creators, license, keywords; add
-   it to a Rod Library community if there is one) and press Publish.
+   uploads it. On live Zenodo it also files the draft with the
+   [Rod Library community](https://zenodo.org/communities/rod-library) (`--community ''` to
+   leave it out; the sandbox has no such community). Review the draft on Zenodo (title,
+   description, creators, license, keywords, community) and press Publish. A community curator
+   may need to accept the record before it is listed in the community.
 
 4. **Offer it on the collection page:** upload the zip to the access bucket (e.g.
    `datasets/the-students-offering-v1.0.zip` behind CloudFront), then add it to `config.yaml`

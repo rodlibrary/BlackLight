@@ -58,8 +58,11 @@ class Zenodo:
         return self._check(r, "setting the metadata")
 
 
+COMMUNITY = "rod-library"   # https://zenodo.org/communities/rod-library
+
+
 def deposit_metadata(folder: Path, *, title: str, version: str, collection_url: str = "",
-                     keywords: list[str] | None = None) -> dict:
+                     keywords: list[str] | None = None, community: str = "") -> dict:
     readme = (folder / "README.txt").read_text(encoding="utf-8")
     what = readme.split("WHAT THIS IS", 1)[-1].split("FILES", 1)[0].strip()
     method = readme.split("HOW THE TEXT WAS MADE", 1)[-1].split("QUALITY AND KNOWN ERRORS", 1)[0].strip()
@@ -77,6 +80,8 @@ def deposit_metadata(folder: Path, *, title: str, version: str, collection_url: 
         "language": "eng",
         "prereserve_doi": True,
     }
+    if community:
+        meta["communities"] = [{"identifier": community}]
     if collection_url:
         meta["related_identifiers"] = [{"identifier": collection_url, "relation": "isDerivedFrom",
                                         "resource_type": "dataset"}]
@@ -102,7 +107,12 @@ def add_doi(folder: Path, doi: str) -> None:
 
 
 def draft(folder: Path, *, title: str, version: str, sandbox: bool, collection_url: str = "",
-          token: str | None = None, session: requests.Session | None = None) -> dict:
+          community: str | None = None, token: str | None = None,
+          session: requests.Session | None = None) -> dict:
+    """Upload as a draft. On live Zenodo the draft goes to the Rod Library community unless
+    community="" is given; the sandbox has no such community, so none is set there."""
+    if community is None:
+        community = "" if sandbox else COMMUNITY
     token = token or os.environ.get("ZENODO_TOKEN")
     if not token:
         raise SystemExit("Set ZENODO_TOKEN (a Zenodo personal access token with deposit:write) first.")
@@ -113,6 +123,7 @@ def draft(folder: Path, *, title: str, version: str, sandbox: bool, collection_u
         add_doi(folder, doi)
     zip_path = package.make_zip(folder, version)
     z.upload(dep["links"]["bucket"], zip_path)
-    z.set_metadata(dep["id"], deposit_metadata(folder, title=title, version=version, collection_url=collection_url))
+    meta = deposit_metadata(folder, title=title, version=version, collection_url=collection_url, community=community)
+    z.set_metadata(dep["id"], meta)
     return {"id": dep["id"], "doi": doi, "zip": str(zip_path),
             "review_url": dep.get("links", {}).get("html") or f"{z.base}/deposit/{dep['id']}"}

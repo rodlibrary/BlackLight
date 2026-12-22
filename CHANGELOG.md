@@ -11,6 +11,9 @@ sites do, how they are set up, or what they depend on.
 
 ### Added
 
+- Dataset drafts on live Zenodo go to the
+  [Rod Library community](https://zenodo.org/communities/rod-library)
+  (`python -m corpus zenodo --community` to change it or `''` for none).
 - Searching inside items (IIIF Content Search) and page text, in the IIIF
   pipeline, off until `ContentSearch` is `true`. The converter matches each
   page's ALTO or hOCR to its image, scales the word boxes, and publishes per page
