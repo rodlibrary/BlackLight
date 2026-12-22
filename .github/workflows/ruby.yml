@@ -128,7 +128,7 @@ jobs:
         bin/rails css:build
         bin/rails server -d -p 3001
         for i in $(seq 1 30); do curl -fs http://localhost:3001/ >/dev/null && break; sleep 2; done
-        curl -fsS http://localhost:3001/ | grep -q 'Rod Library'
+        curl -fsS http://localhost:3001/ | grep -q 'UNI Special Collections and University Archives'
         curl -fsS http://localhost:3001/catalog/demo-flood-papers | grep -q 'Demo Flood Papers'
         grep -q 'focus-visible' app/assets/builds/application.css   # shared Digital Collections stylesheet compiled in
     - name: Show the Rails log

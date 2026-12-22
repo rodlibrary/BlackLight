@@ -3,19 +3,20 @@
 #
 #   REPOSITORY_ID=uni-scua bin/rails arclight:index_dir DIR=/path/to/ead
 #
-# Fill in the contact and request details marked TODO before launch.
+# Fill in the details marked TODO before launch.
 uni-scua:
-  name: 'University of Northern Iowa. Rod Library Special Collections & University Archives'
+  name: 'UNI Special Collections and University Archives'
   description: >-
     Special Collections & University Archives (SCUA) collects, preserves and
     provides access to rare books, manuscripts, university records and other
     primary sources documenting the University of Northern Iowa and the region.
   contact_html: |
-    <div class="al-repository-contact-info">TODO: SCUA email address and phone number</div>
+    <div class="al-repository-contact-phone"><a href="tel:+13192737295">(319) 273-7295</a></div>
+    <div class="al-repository-contact-info"><a href="mailto:libarchives@uni.edu">libarchives@uni.edu</a></div>
   location_html: |
-    <div class="al-repository-street-address-building">Rod Library</div>
-    <div class="al-repository-street-address-address1">TODO: street address</div>
-    <div class="al-repository-street-address-city_state_zip_country">Cedar Falls, IA, USA</div>
+    <div class="al-repository-street-address-building">Rod Library, University of Northern Iowa</div>
+    <div class="al-repository-street-address-address1">1227 W. 27th St.</div>
+    <div class="al-repository-street-address-city_state_zip_country">Cedar Falls, IA 50614</div>
   visit_note: 'TODO: reading room hours and how to request materials.'
   # Required: ArcLight's repository page shows this image for every repository
   # and fails without it. TODO: add the image to the app's public/ folder.
