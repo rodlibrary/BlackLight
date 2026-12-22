@@ -22,8 +22,14 @@ class ItemMapComponent < Blacklight::Component
     end
   end
 
+  # Absolute http(s) only. Not helpers.safe_url: PreservicaDocumentComponent asks render? before this
+  # component has a view context, and calling helpers then raises (it broke every record page without
+  # coordinates, such as collection pages).
   def georeference_url
-    helpers.safe_url(@document['georeference_url_ssi'])
+    uri = URI.parse(@document['georeference_url_ssi'].to_s.strip)
+    uri.is_a?(URI::HTTP) && uri.host.present? ? uri.to_s : nil
+  rescue URI::InvalidURIError
+    nil
   end
 
   def allmaps_viewer_url

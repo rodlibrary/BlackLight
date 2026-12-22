@@ -24,6 +24,13 @@ sites do, how they are set up, or what they depend on.
   - Collection pages show a "Download as data" link and the dataset DOI
     (`datasets` in config.yaml); the For Researchers page explains datasets.
 
+### Fixed
+
+- Collection pages, and other record pages without coordinates, failed to load:
+  the item map asked for a view helper before it was rendered. Collection pages
+  also silently missed the digital exhibits that use their items, for the same
+  reason.
+
 ## 2026-12-22: Collections as data, finding aids (ArcLight) and bot traffic
 
 ### Added

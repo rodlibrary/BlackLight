@@ -39,8 +39,10 @@ class ExhibitLinksComponent < Blacklight::Component
   end
 
   # Folder id in a separate parameter ($folder) so it is never parsed as query syntax.
+  # CatalogController's repository rather than helpers': render? runs before this component has a
+  # view context (PreservicaDocumentComponent asks first), when helpers raise.
   def facet_counts
-    response = helpers.blacklight_config.repository.search(params: {
+    response = CatalogController.blacklight_config.repository.search(params: {
       q: '*:*', defType: 'lucene', rows: 0, folder: @document.id, spellcheck: false,
       fq: ['{!term f=ancestor_ids_ssim v=$folder}'],
       facet: true, 'facet.field': 'exhibit_ssim', 'facet.limit': LIMIT, 'facet.mincount': 1
