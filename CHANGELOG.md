@@ -11,6 +11,11 @@ sites do, how they are set up, or what they depend on.
 
 ### Added
 
+- Prototype screenshots 13–17 for collections as data: the For Researchers
+  page, the CSV download, a collection's Download as data box, and the item
+  page's Use as data box (IIIF manifest, full text, record formats). The
+  clickable prototype has the same changes, plus a For Researchers link in
+  every header.
 - Dataset drafts on live Zenodo go to the
   [Rod Library community](https://zenodo.org/communities/rod-library)
   (`python -m corpus zenodo --community` to change it or `''` for none).
