@@ -343,6 +343,12 @@ link to the text file. The **For Researchers** page (`/researchers`) explains th
 site's limits and how to cite. Rights statement names come from `RightsStatement`
 (RightsStatements.org and Creative Commons URIs).
 
+### Starter notebook
+
+[`notebooks/starter.ipynb`](notebooks/starter.ipynb) shows researchers how to load a dataset
+or the site's JSON and CSV into pandas, NLTK and spaCy (also in Google Colab). See
+[notebooks/README.md](notebooks/README.md).
+
 ### Text datasets
 
 `python -m corpus` packages a Preservica collection's OCR text and metadata as a
