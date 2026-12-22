@@ -21,6 +21,7 @@ APP_DIR="$(cd "$APP_DIR" && pwd)"
 
 echo "Copying overlay files ..."
 cp -R "$REPO_DIR/arclight/config/." "$APP_DIR/config/"
+cp -R "$REPO_DIR/arclight/public/." "$APP_DIR/public/"
 
 # The Digital Collections stylesheet (focus rings, reflow, reduced motion), so
 # both sites look and behave the same. Imported once, after ArcLight's.

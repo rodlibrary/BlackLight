@@ -79,8 +79,9 @@ Then index:
 
 ## Before launch
 
-- Fill in the TODO lines in `arclight/config/repositories.yml` (contact, address,
-  reading room hours) and choose a request option (Aeon or a form).
+- Keep the reading room hours in `arclight/config/repositories.yml` in step with
+  https://scua.library.uni.edu/about-us/location-hours. Requests go by email; if SCUA
+  adopts Aeon or a form, add it as a `request_types` entry.
 - Add a "View finding aid" link on Digital Collections item pages for items that
   belong to a collection, and optionally index collection-level records into the
   `preservica` core so the main search finds finding aids.
