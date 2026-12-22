@@ -1,0 +1,5 @@
+# Site name for the finding-aids app. Loaded after Blacklight's and ArcLight's
+# own locale files, so these values win.
+en:
+  blacklight:
+    application_name: 'Finding Aids | Rod Library Special Collections & University Archives'

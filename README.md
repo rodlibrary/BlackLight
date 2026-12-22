@@ -54,9 +54,11 @@ ingest/                     Python ingest package (python -m ingest)
     harvest.py              public checks and Record building
   s3assets.py               digital assets in S3, from MODS CSV batches
   omeka/exhibits.py         links to Omeka S digital exhibits
+  archivesspace/            published EAD export for the finding-aids app (python -m ingest.archivesspace)
 metadata-kit/               MODS CSV spec, template, validator and sample batches
 config.example.yaml         settings (copy to config.yaml)
 solr/conf/                  Solr configset for the 'preservica' core
+solr/arclight/conf/         Solr configset for the 'arclight' core (copied from the ArcLight fork)
 docker-compose.yml          Solr for development
 blacklight/                 files copied into the generated Rails app
   template.rb               Rails template (pins Blacklight 9)
@@ -66,6 +68,12 @@ blacklight/                 files copied into the generated Rails app
   app/views/                home page, About page and its header link
   config/locales/           site name and wording
 bin/setup_blacklight_app    generates the app and copies the overlay
+arclight/                   files copied into the finding-aids (ArcLight) app
+  template.rb               Rails template (ArcLight 2 from github.com/rodlibrary/arclight, Blacklight 9)
+  config/repositories.yml   SCUA's repository details
+bin/setup_arclight_app      generates the finding-aids app and copies its overlay
+samples/ead/                an invented finding aid for testing the ArcLight app
+docs/arclight.md            finding aids: setup, ArchivesSpace export, indexing, upgrades
 samples/demo-docs.json      seven invented records for trying the interface
 docs/solr-fields.md         field profile
 docs/accessibility.md       WCAG 2.1 AA checks, fixes and what still needs testing
@@ -85,7 +93,7 @@ iiif/                       serverless IIIF pipeline on AWS (see iiif/README.md)
 ### 1. Solr
 
 ```shell
-docker compose up -d solr          # http://localhost:8983/solr/#/preservica
+docker compose up -d solr          # http://localhost:8983/solr/#/preservica (and #/arclight)
 ```
 
 ### 2. Blacklight
@@ -259,6 +267,18 @@ Preservica webhooks and a nightly check queue public image assets. A converter
 Presentation 3 manifests, and CloudFront serves both. Set `iiif_manifest_url_template`
 and `iiif_manifest_index_url` from its outputs. Items in the index then get a viewer (and
 the map overlay); everything else keeps the Open in Preservica hand-off.
+
+## Finding aids (ArcLight)
+
+SCUA's finding aids from ArchivesSpace get their own small ArcLight app beside this
+site, on the same Solr server in an `arclight` core. ArcLight 2 uses Blacklight 9, like
+this site, and needs Ruby 3.3+ and Rails 8.1+. See [docs/arclight.md](docs/arclight.md).
+
+```shell
+bin/setup_arclight_app                               # creates arclight_app/
+python -m ingest.archivesspace --out ead/            # ASPACE_* environment variables
+cd arclight_app && REPOSITORY_ID=uni-scua bin/rails arclight:index_dir DIR=../ead
+```
 
 ## Deployment notes
 

@@ -1,7 +1,9 @@
-# Checks the Blacklight overlay files. The repository holds only the files that
-# bin/setup_blacklight_app copies into a generated Rails app (there is no
-# Gemfile here), so this checks Ruby, ERB and YAML syntax and validates the
-# Solr configset XML rather than running an app test suite.
+# Checks the Blacklight and ArcLight overlay files. The repository holds only the
+# files that bin/setup_blacklight_app and bin/setup_arclight_app copy into
+# generated Rails apps (there is no Gemfile here), so the syntax job checks Ruby,
+# ERB and YAML syntax and validates the Solr configset XML. The arclight-app job
+# generates the finding-aids app from the template, indexes a sample EAD and
+# loads its pages.
 
 name: Blacklight overlay and Solr config
 
@@ -24,7 +26,7 @@ jobs:
       with:
         ruby-version: '3.3'   # Blacklight 9 needs Ruby 3.2 or later
     - name: Check Ruby syntax
-      run: find blacklight -name '*.rb' -print0 | xargs -0 -n1 ruby -wc
+      run: find blacklight arclight -name '*.rb' -print0 | xargs -0 -n1 ruby -wc
     - name: Unit test (About page source list)
       run: ruby test/blacklight/indexed_sources_test.rb
     - name: Unit test (metadata downloads)
@@ -37,14 +39,15 @@ jobs:
           echo "$f"
           ruby -rerb -e 'puts ERB.new(File.read(ARGV[0]), trim_mode: "-").src' "$f" | ruby -c
         done
-    - name: Check locale YAML
-      run: for f in blacklight/config/locales/*.yml; do ruby -ryaml -e 'YAML.load_file(ARGV[0])' "$f"; done
-    - name: Check setup script
-      run: bash -n bin/setup_blacklight_app
-    - name: Check Solr configset is well-formed
+    - name: Check locale and config YAML
+      run: for f in blacklight/config/locales/*.yml arclight/config/*.yml arclight/config/locales/*.yml; do ruby -ryaml -e 'YAML.load_file(ARGV[0])' "$f"; done
+    - name: Check setup scripts
+      run: bash -n bin/setup_blacklight_app && bash -n bin/setup_arclight_app
+    - name: Check Solr configsets and sample EAD are well-formed
       run: |
         sudo apt-get install -y libxml2-utils >/dev/null
         xmllint --noout solr/conf/schema.xml solr/conf/solrconfig.xml
+        xmllint --noout solr/arclight/conf/schema.xml solr/arclight/conf/solrconfig.xml samples/ead/*.xml
 
   solr:
     # Starts Solr with the configset and indexes the demo documents.
@@ -53,10 +56,10 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Start Solr
       run: docker compose up -d solr
-    - name: Wait for the core
+    - name: Wait for the cores
       run: |
         for i in $(seq 1 60); do
-          curl -fs http://localhost:8983/solr/preservica/admin/ping && exit 0
+          curl -fs http://localhost:8983/solr/preservica/admin/ping && curl -fs http://localhost:8983/solr/arclight/admin/ping && exit 0
           sleep 3
         done
         docker compose logs solr; exit 1
@@ -84,3 +87,47 @@ jobs:
         echo "$c" | python3 -c 'import sys, xml.etree.ElementTree as ET; ET.fromstring(sys.stdin.read().strip().encode())'
         s=$(curl -fsS 'http://localhost:8983/solr/preservica/suggest?q=Okaf&suggest.build=true&wt=json')
         echo "$s"; echo "$s" | grep -qi okafor
+
+  arclight-app:
+    # Generates the finding-aids app from arclight/template.rb, indexes the
+    # invented sample EAD into the arclight core and loads the home and
+    # collection pages.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+      with:
+        ruby-version: '3.3'   # ArcLight 2 needs Ruby 3.3 or later
+    - name: Install Rails
+      run: gem install rails -v '~> 8.1.0' --no-document
+    - name: Start Solr
+      run: docker compose up -d solr
+    - name: Generate the app
+      run: bin/setup_arclight_app "$RUNNER_TEMP/arclight_app"
+    - name: Wait for the arclight core
+      run: |
+        for i in $(seq 1 60); do
+          curl -fs http://localhost:8983/solr/arclight/admin/ping && exit 0
+          sleep 3
+        done
+        docker compose logs solr; exit 1
+    - name: Index the sample EAD
+      working-directory: ${{ runner.temp }}/arclight_app
+      env:
+        REPOSITORY_ID: uni-scua
+        SOLR_URL: http://127.0.0.1:8983/solr/arclight
+      run: |
+        bin/rails arclight:index FILE="$GITHUB_WORKSPACE/samples/ead/demo-flood-papers.xml"
+        n=$(curl -fsS 'http://localhost:8983/solr/arclight/select?q=Cedar+Falls&rows=0&wt=json' | python3 -c 'import json,sys; print(json.load(sys.stdin)["response"]["numFound"])')
+        echo "Cedar Falls: $n hits"; test "$n" -ge 1
+    - name: Load the home and collection pages
+      working-directory: ${{ runner.temp }}/arclight_app
+      run: |
+        bin/rails css:build
+        bin/rails server -d -p 3001
+        for i in $(seq 1 30); do curl -fs http://localhost:3001/ >/dev/null && break; sleep 2; done
+        curl -fsS http://localhost:3001/ | grep -q 'Rod Library'
+        curl -fsS http://localhost:3001/catalog/demo-flood-papers | grep -q 'Demo Flood Papers'
+        grep -q 'focus-visible' app/assets/builds/application.css   # shared Digital Collections stylesheet compiled in

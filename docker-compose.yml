@@ -1,29 +1,36 @@
 # Solr for local development and small deployments.
 #
-#   docker compose up -d solr        # http://localhost:8983/solr/#/preservica
+#   docker compose up -d solr
+#     http://localhost:8983/solr/#/preservica   Digital Collections (Blacklight)
+#     http://localhost:8983/solr/#/arclight     Finding aids (ArcLight)
 #
-# The core is created from solr/conf on first start. After changing the
-# configset, recreate it:  docker compose down -v && docker compose up -d solr
-# (then re-run the ingest).
+# Each core is created from its configset on first start (solr/conf and
+# solr/arclight/conf); a core that already exists is left alone. After changing
+# a configset, recreate the cores:  docker compose down -v && docker compose up -d solr
+# (then re-run the ingest and the EAD indexing).
 
 services:
   solr:
     image: "solr:${SOLR_VERSION:-9.9}"
     environment:
-      - SOLR_MODULES=analysis-extras      # ICU analyzers used by schema.xml
+      - SOLR_MODULES=analysis-extras      # ICU analyzers used by both schemas
       - SOLR_HEAP=${SOLR_HEAP:-1g}
     ports:
-      - "127.0.0.1:${SOLR_PORT:-8983}:8983"   # local only; put Solr behind the app, never on the internet
+      - "127.0.0.1:${SOLR_PORT:-8983}:8983"   # local only; put Solr behind the apps, never on the internet
     volumes:
       - ./solr/conf:/opt/solr/preservica-conf:ro
+      - ./solr/arclight/conf:/opt/solr/arclight-conf:ro
       - solr_data:/var/solr
     command:
-      - solr-precreate
-      - preservica
-      - /opt/solr/preservica-conf
+      - bash
+      - -c
+      - >-
+        precreate-core preservica /opt/solr/preservica-conf &&
+        precreate-core arclight /opt/solr/arclight-conf &&
+        exec solr-foreground
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "curl -fs http://localhost:8983/solr/preservica/admin/ping || exit 1"]
+      test: ["CMD-SHELL", "curl -fs http://localhost:8983/solr/preservica/admin/ping && curl -fs http://localhost:8983/solr/arclight/admin/ping || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 10
