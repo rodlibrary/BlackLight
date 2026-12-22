@@ -231,12 +231,23 @@ def test_zenodo_draft_reserves_doi_and_never_publishes(built):
     meta = session.calls[-1][2]["metadata"]
     assert meta["upload_type"] == "dataset" and meta["license"] == "cc0-1.0"
     assert meta["related_identifiers"][0]["relation"] == "isDerivedFrom"
+    assert "communities" not in meta                                     # the sandbox has no Rod Library community
     readme = (result.folder / "README.txt").read_text()
     assert "DOI: https://doi.org/10.5072/zenodo.42" in readme
     assert readme.count("https://doi.org/10.5072/zenodo.42") == 2      # header and citation
     assert 'doi: "10.5072/zenodo.42"' in (result.folder / "CITATION.cff").read_text()
     zipped = zipfile.ZipFile(out["zip"]).read("the-students-offering/README.txt").decode()
     assert "10.5072/zenodo.42" in zipped                                 # the zip carries the DOI
+
+
+def test_zenodo_live_draft_goes_to_rod_library_community(built):
+    session = FakeZenodo()
+    zenodo.draft(built[0].folder, title="x", version="1.0", sandbox=False, token="t", session=session)
+    assert session.calls[0][1].startswith("https://zenodo.org/api/")
+    assert session.calls[-1][2]["metadata"]["communities"] == [{"identifier": "rod-library"}]
+    session = FakeZenodo()
+    zenodo.draft(built[0].folder, title="x", version="1.1", sandbox=False, community="", token="t", session=session)
+    assert "communities" not in session.calls[-1][2]["metadata"]
 
 
 def test_zenodo_needs_a_token(built, monkeypatch):

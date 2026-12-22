@@ -54,6 +54,8 @@ def main(argv: list[str] | None = None, api=None) -> int:
     z.add_argument("--version", default="1.0")
     z.add_argument("--collection-url", default="", help="the collection's page, linked as the source")
     z.add_argument("--sandbox", action="store_true", help="use sandbox.zenodo.org")
+    z.add_argument("--community", default=None,
+                   help="Zenodo community (default: rod-library on live Zenodo, none on the sandbox; '' for none)")
 
     for parser in (i, b):
         parser.add_argument("--public-tags", default="open", help="comma-separated public security tags")
@@ -63,7 +65,7 @@ def main(argv: list[str] | None = None, api=None) -> int:
 
     if args.command == "zenodo":
         result = zenodo.draft(args.dataset, title=args.title, version=args.version, sandbox=args.sandbox,
-                              collection_url=args.collection_url)
+                              collection_url=args.collection_url, community=args.community)
         print(f"Draft created: {result['review_url']}\n  reserved DOI: {result['doi'] or '(none)'}\n"
               f"  uploaded: {result['zip']}\nReview it on Zenodo and press Publish to make the DOI live.")
         return 0
