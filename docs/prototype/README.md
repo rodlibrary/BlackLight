@@ -11,6 +11,8 @@ UNI's brand: Panther Purple and Goldenrod, with headings in Bookmania (Georgia
 fallback) and text in Proxima Nova (Figtree fallback). These screenshots were
 rendered without web fonts, so they use the system fallbacks.
 
+Screens 13–17 (December 22, 2026) show the collections-as-data features. Screens 01–12 were taken earlier, so their headers don't yet have the For Researchers link.
+
 | Screen | What it shows |
 | --- | --- |
 | [01-home.png](01-home.png) | Search box; the two top-level Preservica folders (Special Collections & University Archives, Institutional Repository) with their collections; featured collections (Campus Newspapers, Theses and Dissertations); "Browse by" facets (Unit, Department, Collection, Name, Type of Resource, Genre, Subject, Date) |
@@ -25,6 +27,11 @@ rendered without web fonts, so they use the system fallbacks.
 | [10-bento-search.png](10-bento-search.png) | Bento search (future, optional): one results page with a box per kind of material, in the agreed order: Digital Collections (Preservica); Finding Aids (ArchivesSpace), with folder matches, links to digitized items, and email archives with a link to browse correspondents in ePADD Discovery; Archived Websites (Archive-It), side by side in the top row; then Objects, Art & Botanical Specimens (UNI Museum, MuseumPlus), Journals & Monographs (ScholarWorks, later Janeway) Constituent Correspondence (congressional IQ / SCDIF data from IQViewer, counts and topics only, with groups under 10 messages hidden); and, across the bottom, Digital Exhibits (Omeka S exhibits and exhibit pages). Every result has a format tag. Each box has its count and a "See all" link. A "Customize layout" button lets each visitor move and resize the boxes (drag, Earlier/Later buttons, a width menu or the corner handle, with keyboard support); the layout is saved in their browser |
 | [11-about-all-sources.png](11-about-all-sources.png) | The About page's Technology section once all planned sources are harvested: each source system is listed automatically when its records are in the index |
 | [12-mobile-views.png](12-mobile-views.png) | Phone width (390px): bento results, a collection page, advanced search and About. The header search gets its own row and boxes and forms stack in one column |
+| [13-for-researchers.png](13-for-researchers.png) | The For Researchers page, linked from every header (shortened to "Researchers" on phones): search results and records as JSON, CSV downloads, full text, IIIF manifests with searching inside documents and annotating in Recogito, reuse and rights, the search limits, collection datasets (ZIP with a Zenodo DOI) and the starter notebook, and how to cite |
+| [14-search-results-csv.png](14-search-results-csv.png) | Search results with the Download CSV button beside Map: one row per record, up to 1,000 |
+| [15-collection-download-as-data.png](15-collection-download-as-data.png) | A collection page with the Download as data box: the dataset ZIP, its DOI in the Rod Library Zenodo community, and a link to what's in a dataset |
+| [16-item-photograph-iiif.png](16-item-photograph-iiif.png) | An item page with the Use as data box: the IIIF manifest address to copy into Mirador, Tropy or Recogito, and the record as JSON, MODS or Dublin Core |
+| [17-item-thesis-full-text.png](17-item-thesis-full-text.png) | The same box for a thesis: a full-text (plain text) download instead of a IIIF manifest |
 
 ## Access model: hand-off to Preservica
 
