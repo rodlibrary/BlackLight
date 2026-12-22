@@ -139,6 +139,8 @@ jobs:
         curl -fsS "$base/catalog?q=flood" | grep -q 'Reuse rights'
         curl -fsS "$base/catalog/preservica-a0000000-0000-4000-8000-000000000002" | grep -q 'No Copyright - United States'
         curl -fsS "$base/catalog/preservica-a0000000-0000-4000-8000-000000000001" | grep -q 'Download the full text'
+        curl -fsS "$base/catalog/preservica-f0000000-0000-4000-8000-000000000002" | grep -q 'Download as data'
+        curl -fsS "$base/catalog/preservica-f0000000-0000-4000-8000-000000000002" | grep -q '10.5072/zenodo.42'
         curl -fsS "$base/researchers" | grep -q 'Search results and records as JSON'
         curl -fsS "$base/researchers" | grep -q "catalog.json?q=flood"
     - name: Show the Rails log

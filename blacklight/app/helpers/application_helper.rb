@@ -98,6 +98,18 @@ module ApplicationHelper
     RightsStatement.label_or_uri(value)
   end
 
+  # Field helper: a collection's published text datasets ("Label|URL"), with a pointer to /researchers.
+  def render_dataset_links(value:, **)
+    links = Array(value).filter_map do |v|
+      label, url = v.to_s.split('|', 2)
+      url = safe_url(url)
+      link_to(label, url, download: '') if url
+    end
+    return '' if links.empty?
+
+    safe_join([safe_join(links, tag.br), tag.br, link_to(t('preservica.data.dataset_help'), researchers_path)])
+  end
+
   # Field helper: download link for the record's plain-text OCR or transcript.
   def render_full_text_link(value:, **)
     url = safe_url(Array(value).first)

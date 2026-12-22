@@ -21,6 +21,7 @@
       <li><a href="#iiif">Images through IIIF</a></li>
       <li><a href="#rights">Reuse and rights</a></li>
       <li><a href="#limits">Limits and bulk downloads</a></li>
+      <li><a href="#datasets">Datasets: a collection’s full text in one download</a></li>
       <li><a href="#cite">How to cite</a></li>
     </ul>
   </nav>
@@ -63,7 +64,18 @@
     <li>Up to <strong><%= number_with_delimiter(@csv_max_rows) %> records</strong> in one CSV download.</li>
     <li>Up to <strong><%= @rules.max_filters %> filters</strong> in one search.</li>
   </ul>
-  <p>When scripting, send a descriptive <code>User-Agent</code> with your contact address, request one page at a time, and pause about a second between requests. For a whole collection’s text and metadata at once, ask us about a dataset download, and see the <%= link_to 'sitemap', '/sitemap.xml' %> for a list of every record.</p>
+  <p>When scripting, send a descriptive <code>User-Agent</code> with your contact address, request one page at a time, and pause about a second between requests. The <%= link_to 'sitemap', '/sitemap.xml' %> lists every record.</p>
+
+  <h2 id="datasets" class="h3 mt-4">Datasets: a collection’s full text in one download</h2>
+  <p>For text mining a whole collection, some collection pages offer a <strong>Download as data</strong> link: one ZIP file with every item’s text, the metadata, and a datasheet. Most also have a DOI on <a href="https://zenodo.org/">Zenodo</a>, so you can cite exactly the version you used. Inside the ZIP:</p>
+  <ul>
+    <li><code>README.txt</code>: the datasheet. What the collection covers, how the text was made (usually uncorrected OCR), how good the OCR is, rights, and how to cite.</li>
+    <li><code>metadata.csv</code>: one row per text. The <code>filename</code> column names its file in <code>texts/</code> exactly; other columns give title, date, creator, identifier, series, subjects, rights, the OCR source and confidence, and the record’s link.</li>
+    <li><code>texts/</code>: one plain UTF-8 text file per item, pages in order.</li>
+    <li><code>ocr/</code>: the original OCR files (ALTO or hOCR) with each word’s position on the page, where they exist.</li>
+    <li><code>CITATION.cff</code> and <code>SHA256SUMS</code>: citation details and checksums.</li>
+  </ul>
+  <p>A starter Jupyter notebook that loads a dataset (or this site’s JSON) into pandas, spaCy and NLTK is coming soon. To ask for a dataset of another collection, contact us.</p>
 
   <h2 id="cite" class="h3 mt-4">How to cite</h2>
   <p><strong>An item.</strong> Each record page has a <strong>Cite</strong> button with formatted citations. Include the creator, title, date, collection, “Rod Library, University of Northern Iowa” and the record’s link (or DOI, where it has one). For example:</p>

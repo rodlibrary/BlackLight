@@ -62,6 +62,7 @@ Written when `resolve_hierarchy` is on. Only public folders appear.
 | `relation_ssm` | | `dc:relation`, `dc:source` |
 | `full_text_teim` | OCR / transcript text (indexed for search, not stored) | |
 | `full_text_url_ssi` | link to the OCR `.txt` or transcript `.vtt` file (digital assets: `ocr_file`, else `transcript_file`) | |
+| `dataset_ssm`, `dataset_doi_ssim` | collection records only: published text datasets (`datasets` in config.yaml, built with `python -m corpus`), "Label\|URL" and DOIs | |
 
 ## Local metadata fragments
 

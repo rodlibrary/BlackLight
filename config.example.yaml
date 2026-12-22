@@ -118,6 +118,14 @@ preservica:
   # pages list the exhibits that use their items. Leave empty to skip.
   exhibit_links_url: ""
 
+  # Text datasets (python -m corpus, see corpus/README.md) published for whole collections. Each
+  # collection page then offers the download and the DOI. folder = the Preservica folder reference.
+  datasets: []
+  #  - folder: 96d01708-c941-4c82-a18c-dd2ae44a0e98
+  #    label: "Full text and metadata (ZIP, 12 MB)"
+  #    url: "https://<access-copies-address>/datasets/the-students-offering-v1.0.zip"
+  #    doi: "10.5281/zenodo.0000000"
+
   # --- Safety ----------------------------------------------------------------
   # A full harvest stops rather than delete more than this share of the index.
   max_delete_fraction: 0.2
