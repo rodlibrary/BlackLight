@@ -11,6 +11,12 @@ sites do, how they are set up, or what they depend on.
 
 ### Added
 
+- A starter Jupyter notebook (`notebooks/starter.ipynb`, also in Google Colab)
+  that loads a dataset ZIP or the site's JSON and CSV into pandas, checks OCR
+  confidence, and explores the text with NLTK (counts, keywords in context, words
+  over time) and spaCy (people, places, organizations). It runs as is with an
+  invented sample dataset made by the real packager; CI runs it end to end. The
+  For Researchers page links to it.
 - Text datasets ("collections as data"): `python -m corpus` packages a Preservica
   collection's OCR text and metadata for text mining.
   - `inspect` reports what OCR a collection has; `build` writes `texts/<id>.txt`,

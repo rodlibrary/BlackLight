@@ -28,3 +28,39 @@ jobs:
       run: flake8 . --count --max-line-length=127 --statistics
     - name: Test with pytest
       run: pytest -q
+
+  notebook:
+    # Runs the starter notebook end to end against the invented sample dataset, with spaCy's
+    # English model and NLTK's data installed, and checks the spaCy section ran.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.12"
+    - name: Install the notebook's libraries
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r notebooks/requirements.txt nbclient ipykernel
+        python -m spacy download en_core_web_sm
+    - name: Check the notebook is up to date with make_notebook.py
+      run: |
+        python notebooks/make_notebook.py
+        git diff --exit-code notebooks/starter.ipynb
+    - name: Run the notebook
+      working-directory: notebooks
+      run: |
+        python - <<'PY'
+        import nbformat
+        from nbclient import NotebookClient
+        nb = nbformat.read("starter.ipynb", as_version=4)
+        NotebookClient(nb, timeout=300, kernel_name="python3").execute()
+        out = " ".join(str(o.get("text", "")) + str(o.get("data", {})) for c in nb.cells if c.cell_type == "code"
+                       for o in c.get("outputs", []))
+        assert "6 texts" in out, "metadata didn't load"
+        assert "Analyzing 5 of 6 texts" in out, "OCR confidence filter didn't run"
+        assert "simple tokenizer" not in out, "NLTK data didn't load"
+        assert "mentions" in out, "spaCy section didn't run"
+        print("notebook ran: dataset, NLTK and spaCy sections all produced output")
+        PY
