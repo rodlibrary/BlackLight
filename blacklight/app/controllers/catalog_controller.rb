@@ -39,6 +39,22 @@ class CatalogController < ApplicationController
     config.add_index_field 'date_display_ssm', label: 'Date'
     config.add_index_field 'resource_type_ssim', label: 'Type'
     config.add_index_field 'abstract_tesim', label: 'Summary', helper_method: :render_summary
+    # JSON and CSV only (data_request?): what researchers need to cite, reuse and fetch each record.
+    data_only = { if: :data_request? }
+    config.add_index_field 'identifier_ssim', label: 'Identifier', **data_only
+    config.add_index_field 'doi_ssi', label: 'DOI', **data_only
+    config.add_index_field 'collection_ssim', label: 'Collection', **data_only
+    config.add_index_field 'subject_ssim', label: 'Subjects', **data_only
+    config.add_index_field 'place_ssim', label: 'Places', **data_only
+    config.add_index_field 'year_isim', label: 'Year', **data_only
+    config.add_index_field 'coordinates_ssm', label: 'Coordinates', **data_only
+    config.add_index_field 'rights_uri_ssi', label: 'Rights statement URI', **data_only
+    config.add_index_field 'rights_statement', label: 'Rights statement', **data_only,
+                                               values: ->(_config, doc, _context) { rights_label_values(doc) }
+    config.add_index_field 'rights_note_ssm', label: 'Rights', **data_only
+    config.add_index_field 'iiif_manifest_ssi', label: 'IIIF manifest', **data_only
+    config.add_index_field 'media_url_ssi', label: 'Access copy', **data_only
+    config.add_index_field 'full_text_url_ssi', label: 'Full text', **data_only
 
     # --- Record page ----------------------------------------------------------
     config.add_show_field 'alternative_title_tesim', label: 'Other title'
@@ -60,11 +76,20 @@ class CatalogController < ApplicationController
     config.add_show_field 'physical_location_ssm', label: 'Original held at'
     config.add_show_field 'shelf_locator_ssm', label: 'Location of original'
     config.add_show_field 'rights_note_ssm', label: 'Rights'
-    config.add_show_field 'rights_uri_ssi', label: 'Rights statement', helper_method: :render_safe_link
+    config.add_show_field 'rights_uri_ssi', label: 'Rights statement', helper_method: :render_rights_statement
+    config.add_show_field 'rights_statement', label: 'Rights statement name', if: :data_request?,
+                                              values: ->(_config, doc, _context) { rights_label_values(doc) }
+    config.add_show_field 'full_text_url_ssi', label: 'Full text', helper_method: :render_full_text_link
     config.add_show_field 'file_format_ssim', label: 'File format'
     config.add_show_field 'doi_ssi', label: 'DOI', helper_method: :render_doi_link
     config.add_show_field 'identifier_ssim', label: 'Identifier'
     # url_ssi (the item's Preservica page) is the "Open in Preservica" button in MediaPreviewComponent.
+    # JSON only: links and context the page shows in other ways (preview, breadcrumbs, map).
+    {
+      'url_ssi' => 'Source page', 'iiif_manifest_ssi' => 'IIIF manifest', 'media_url_ssi' => 'Access copy',
+      'captions_url_ssi' => 'Captions', 'year_isim' => 'Year', 'coordinates_ssm' => 'Coordinates',
+      'ancestor_titles_ssm' => 'Part of', 'collection_id_ssi' => 'Collection identifier', 'source_ssim' => 'Source'
+    }.each { |field, label| config.add_show_field field, label: label, if: :data_request? }
 
     # --- Facets ---------------------------------------------------------------
     config.add_facet_field 'entity_type_ssim', label: 'Show', limit: 5
@@ -79,6 +104,7 @@ class CatalogController < ApplicationController
     # Plain year facet; blacklight_range_limit can replace it with a slider on the same field.
     config.add_facet_field 'year_isim', label: 'Year', limit: 15, sort: 'index', include_in_advanced_search: false
     config.add_facet_field 'language_ssim', label: 'Language', limit: 10
+    config.add_facet_field 'rights_uri_ssi', label: 'Reuse rights', limit: 10, helper_method: :rights_statement_label
     config.add_facet_field 'geo', label: 'Location', include_in_advanced_search: false, query: {
       mapped: { label: 'On the map', fq: 'has_coordinates_bsi:true' }
     }
@@ -134,12 +160,14 @@ class CatalogController < ApplicationController
     config.add_results_collection_tool(:per_page_widget)
     config.add_results_collection_tool(:view_type_group)
     config.add_results_collection_tool(:map_view, component: MapLinkComponent)
+    config.add_results_collection_tool(:csv_download, component: CsvDownloadComponent)
 
     config.add_show_tools_partial(:citation)
     # Email and SMS need a configured mailer/SMS gateway; enable them once one exists:
     # config.add_show_tools_partial(:email, callback: :email_action, validator: :email_params_valid?)
 
     config.add_nav_action(:about, partial: 'shared/about_nav')
+    config.add_nav_action(:researchers, partial: 'shared/researchers_nav')
 
     # --- Advanced search (/advanced, linked beside the search bar) -----------
     # Every search field becomes a box on the form; facets become checkbox
@@ -154,7 +182,38 @@ class CatalogController < ApplicationController
     config.autocomplete_path = 'suggest'
   end
 
+  # Most rows a CSV download returns (CSV_MAX_ROWS); /researchers says so.
+  CSV_MAX_ROWS = ENV.fetch('CSV_MAX_ROWS', '1000').to_i.clamp(1, 10_000)
+  CSV_BATCH = 100
+
+  def self.rights_label_values(doc)
+    Array(doc['rights_uri_ssi']).map { |uri| RightsStatement.label_or_uri(uri) }
+  end
+
   private
+
+  # /catalog.csv?q=...: the search's results (not just one page), up to CSV_MAX_ROWS, fetched from
+  # Solr in batches of CSV_BATCH. Counts as one search for the rate limit (BotProtection).
+  def additional_response_formats(format)
+    super
+    format.csv do
+      send_data SearchResultsCsv.generate(csv_documents, record_url: ->(id) { solr_document_url(id) }),
+                type: 'text/csv; charset=utf-8', disposition: 'attachment', filename: 'search-results.csv'
+    end
+  end
+
+  def csv_documents
+    docs = []
+    while docs.length < CSV_MAX_ROWS
+      rows = [CSV_BATCH, CSV_MAX_ROWS - docs.length].min
+      batch = search_service.search_results do |builder|
+        builder.merge(rows: rows, start: docs.length, fl: SearchResultsCsv::FIELDS.join(','), facet: false)
+      end.documents
+      docs.concat(batch.map(&:to_h))
+      break if batch.length < rows
+    end
+    docs
+  end
 
   # A record's MODS and Dublin Core (MetadataExport) are sent as files to save, never shown in the
   # browser as pages. Registered before Blacklight's own export formats: the first handler for a format wins.

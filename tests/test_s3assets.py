@@ -32,6 +32,10 @@ def test_good_batch_indexes_public_rows_only(cfg):
     assert oral["captions_url_ssi"].endswith("/good/uni-ms123-0003.vtt")
     assert "Okafor, Grace" in oral["creator_ssim"]      # name roles stay out of the facet
     assert "Okafor" in oral["full_text_teim"][0]                     # transcript text is searchable
+    assert oral["full_text_url_ssi"].endswith("/good/uni-ms123-0003.vtt")   # and downloadable
+    minutes = solr.docs["uni-ms123-0001"]
+    assert minutes["full_text_url_ssi"] == "https://media.example.edu/good/uni-ms123-0001.txt"
+    assert "full_text_url_ssi" not in photo                          # no OCR, no link
 
 
 def test_vtt_text_keeps_only_cue_text(root):

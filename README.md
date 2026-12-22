@@ -333,6 +333,16 @@ bin/dev -p 3001                                      # http://localhost:3001
 - **Upgrading ArcLight**: sync the fork, change `ARCLIGHT_REF`, and refresh
   `solr/arclight/conf` at the same commit (see `solr/arclight/README.md`).
 
+## Collections as data
+
+The Digital Collections site serves researchers as well as browsers. Every search is
+available as JSON (`/catalog.json?q=...`) and CSV (`/catalog.csv?q=...`, up to
+`CSV_MAX_ROWS`, default 1,000), with identifiers, rights statements (name and URI) and
+links to IIIF manifests, access copies and full text. Records with OCR or a transcript
+link to the text file. The **For Researchers** page (`/researchers`) explains these, the
+site's limits and how to cite. Rights statement names come from `RightsStatement`
+(RightsStatements.org and Creative Commons URIs).
+
 ## Bot traffic
 
 Both apps keep record pages open and protect the costly search pages: a dynamic

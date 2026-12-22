@@ -11,6 +11,32 @@ sites do, how they are set up, or what they depend on.
 
 ### Added
 
+- Collections as data, on the Digital Collections site:
+  - **CSV downloads** of any search (`/catalog.csv?q=...`, and a "Download CSV"
+    button), up to 1,000 records, one column per field, with spreadsheet formulas
+    neutralised.
+  - **JSON results** now carry identifiers, collection, subjects, places, years,
+    coordinates, the rights statement (name and URI) and links to the IIIF
+    manifest, access copy and full text; record JSON adds the source page,
+    captions and hierarchy. These fields appear only in JSON and CSV.
+  - **Rights statements by name** ("No Copyright - United States") on record
+    pages, in a new **Reuse rights** filter, and in JSON and CSV, for
+    RightsStatements.org and Creative Commons URIs.
+  - **Full-text downloads**: a "Download the full text" link on records with OCR
+    or a transcript (`full_text_url_ssi`, from the digital-assets ingest).
+  - A **For Researchers** page (`/researchers`) on JSON, CSV, metadata downloads,
+    full text, IIIF, reuse rights, the site's limits and how to cite.
+  - A CI job that generates the Digital Collections app and checks all of these.
+
+### Fixed
+
+- JSON results returned HTML for fields drawn with a helper (links, summaries,
+  formatted text); they now return the stored values, always as lists.
+
+## 2026-12-22: Finding aids (ArcLight) and bot traffic
+
+### Added
+
 - Bot-traffic protection for both apps, in `shared/` (copied in by
   `bin/install_shared_overlay`):
   - a dynamic `robots.txt` that keeps crawlers out of search URLs and points them
@@ -23,11 +49,7 @@ sites do, how they are set up, or what they depend on.
     result pages.
   Settings are `BOT_*` environment variables. `docs/bot-traffic.md` covers these
   and the campus (Anubis or Turnstile) and AWS (CloudFront, WAF) layers.
-
-## 2026-12-22: Finding aids (ArcLight)
-
-### Added
-
+  ([#47](https://github.com/rodlibrary/BlackLight/pull/47))
 - A starter finding-aids app for Special Collections & University Archives
   (SCUA), Phase 3d of the Digital Collections plan
   ([#42](https://github.com/rodlibrary/BlackLight/pull/42)):

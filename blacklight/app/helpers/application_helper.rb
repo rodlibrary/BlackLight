@@ -83,6 +83,33 @@ module ApplicationHelper
     safe_join(links, tag.br)
   end
 
+  # True for JSON and CSV requests. Fields marked `if: :data_request?` appear only in those,
+  # so machine-readable results carry identifiers, rights and links that the page doesn't show.
+  def data_request?(*)
+    %w[json csv].include?(params[:format].to_s)
+  end
+
+  # Field helper: the rights statement's name, linked to its RightsStatements.org or Creative
+  # Commons page (the URI itself when the name isn't known).
+  def render_rights_statement(value:, **)
+    links = Array(value).filter_map do |v|
+      url = safe_url(v)
+      new_tab_link_to(RightsStatement.label_or_uri(url), url) if url
+    end
+    safe_join(links, tag.br)
+  end
+
+  # Facet and constraint label for the Reuse rights filter (rights_uri_ssi).
+  def rights_statement_label(value)
+    RightsStatement.label_or_uri(value)
+  end
+
+  # Field helper: download link for the record's plain-text OCR or transcript.
+  def render_full_text_link(value:, **)
+    url = safe_url(Array(value).first)
+    url ? link_to(t('preservica.data.full_text_link'), url, download: '') : ''
+  end
+
   # Field helper: DOI as a resolvable link.
   def render_doi_link(value:, **)
     doi = Array(value).first.to_s.sub(%r{\Ahttps?://(dx\.)?doi\.org/}i, '')

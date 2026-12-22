@@ -1,0 +1,77 @@
+<% content_for(:page_title) { t('preservica.researchers.title') } %>
+<%# For Researchers (/researchers): collections as data. Limits shown here come from the running
+    configuration (BotProtectionRules, CatalogController::CSV_MAX_ROWS), so they stay accurate. %>
+<% base = request.base_url %>
+<% search_json = "#{base}#{search_catalog_path(q: 'flood', format: :json)}" %>
+<% search_csv = "#{base}#{search_catalog_path(q: 'flood', format: :csv)}" %>
+<% record = @example_record || 'RECORD-ID' %>
+
+<div class="col-lg-9 py-3">
+  <h1 class="mb-4"><%= t('preservica.researchers.title') %></h1>
+
+  <p class="lead">Everything you can search here is also available as data, for text mining, mapping, network analysis, teaching and other digital humanities work. No account or key is needed.</p>
+
+  <nav aria-labelledby="researchers-contents" class="mb-4">
+    <h2 id="researchers-contents" class="h6 text-uppercase text-body-secondary">On this page</h2>
+    <ul>
+      <li><a href="#json">Search results and records as JSON</a></li>
+      <li><a href="#csv">Search results as a spreadsheet (CSV)</a></li>
+      <li><a href="#metadata">Full metadata records (MODS and Dublin Core)</a></li>
+      <li><a href="#full-text">Full text and transcripts</a></li>
+      <li><a href="#iiif">Images through IIIF</a></li>
+      <li><a href="#rights">Reuse and rights</a></li>
+      <li><a href="#limits">Limits and bulk downloads</a></li>
+      <li><a href="#cite">How to cite</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="json" class="h3 mt-4">Search results and records as JSON</h2>
+  <p>Add <code>.json</code> to a search or record address, or <code>format=json</code> to its query string. Any search you can do on the site works, including filters and sorting.</p>
+  <ul>
+    <li>A search: <a href="<%= search_json %>"><code><%= search_json %></code></a></li>
+    <li>A record: <a href="<%= base %><%= solr_document_path(record, format: :json) %>"><code><%= base %><%= solr_document_path(record, format: :json) %></code></a></li>
+  </ul>
+  <p>Results follow the <a href="https://jsonapi.org/">JSON:API</a> layout Blacklight uses: records are in <code>data</code>, each with its fields under <code>attributes</code> (every value is a list), and <code>links.next</code> gives the next page. Filter counts are in <code>included</code>. Search results include identifiers, collection, subjects, places, years, coordinates, the rights statement (name and URI) and links to the IIIF manifest, access copy and full text where a record has them. A record’s JSON has every field on its page.</p>
+  <p>Add <code>per_page=<%= @rules.max_per_page %></code> for <%= @rules.max_per_page %> results at a time, the most per page.</p>
+
+  <h2 id="csv" class="h3 mt-4">Search results as a spreadsheet (CSV)</h2>
+  <p>Every search page has a <strong><%= t('preservica.data.csv_link') %></strong> button, or use <code>.csv</code>: <a href="<%= search_csv %>"><code><%= search_csv %></code></a>. The file has one row per record (up to <%= number_with_delimiter(@csv_max_rows) %> records) and one column per field: id, link, title, creator, dates, type, subjects, places, collection, description, identifiers, rights statement name and URI, coordinates and links to the IIIF manifest, access copy and full text. Several values in one cell are separated by <code> | </code>. It opens in Excel, Google Sheets or OpenRefine, and loads into pandas with <code>pandas.read_csv(url)</code>.</p>
+
+  <h2 id="metadata" class="h3 mt-4">Full metadata records (MODS and Dublin Core)</h2>
+  <p>Records harvested with full metadata offer <strong>MODS</strong> and <strong>Dublin Core</strong> downloads on their page, or at <code>/catalog/<em>id</em>.mods</code> and <code>/catalog/<em>id</em>.dc</code>. A page of search results is also available as one MODS file: <code>/catalog.mods?q=…</code>.</p>
+
+  <h2 id="full-text" class="h3 mt-4">Full text and transcripts</h2>
+  <p>Typed and printed documents are searchable by their text, and audio and video by their transcripts (choose <em>Full text and transcripts</em> beside the search box). Where a record has a text file, its page has a <strong><%= t('preservica.data.full_text_link') %></strong> link, and the file’s address is in the record’s JSON and in CSV downloads (<code>full_text_url</code>). Most text was produced by OCR and has not been corrected, so expect errors, especially in handwriting, tables and faded print.</p>
+
+  <h2 id="iiif" class="h3 mt-4">Images through IIIF</h2>
+  <% if ENV['IIIF_ENABLED'] == 'true' %>
+    <p>Images are delivered through the <a href="https://iiif.io/">International Image Interoperability Framework</a>. A record’s IIIF manifest is in its JSON (<code>iiif_manifest_ssi</code>) and in CSV downloads (<code>iiif_manifest</code>). Paste a manifest into Mirador, Universal Viewer, Tropy or any other IIIF tool to view, compare or annotate the images.</p>
+  <% else %>
+    <p>IIIF manifests, for using our images in Mirador, Universal Viewer, Tropy and other tools, are coming. Until then, use the access copy link in a record’s JSON or the CSV download.</p>
+  <% end %>
+
+  <h2 id="rights" class="h3 mt-4">Reuse and rights</h2>
+  <p>Each record’s rights statement uses a standard, machine-readable URI from <a href="https://rightsstatements.org/">RightsStatements.org</a> or <a href="https://creativecommons.org/">Creative Commons</a>, shown by name on the record page and given as both name and URI in JSON and CSV. Use the <strong>Reuse rights</strong> filter on any search to find, for example, items with <%= link_to 'no copyright in the United States', search_catalog_path(f: { rights_uri_ssi: ['http://rightsstatements.org/vocab/NoC-US/1.0/'] }) %>. The metadata (descriptions) on this site may be reused freely. For the items themselves, follow the rights statement; for permission questions, contact the collection named on the record.</p>
+
+  <h2 id="limits" class="h3 mt-4">Limits and bulk downloads</h2>
+  <p>To keep the site fast for everyone, it limits how hard any one network can search it:</p>
+  <ul>
+    <% if @rules.rate_limited? %>
+      <li><strong><%= @rules.rate_limit %> searches a minute</strong> from one network, counting JSON and CSV searches. Record pages and record JSON aren’t limited. Past the limit you get HTTP 429; wait a minute and continue.</li>
+    <% end %>
+    <li>Up to <strong><%= @rules.max_per_page %> results per page</strong>, and results up to <strong>page <%= @rules.max_page %></strong> of any one search. For more, narrow the search (by collection, date or type) or use a CSV download.</li>
+    <li>Up to <strong><%= number_with_delimiter(@csv_max_rows) %> records</strong> in one CSV download.</li>
+    <li>Up to <strong><%= @rules.max_filters %> filters</strong> in one search.</li>
+  </ul>
+  <p>When scripting, send a descriptive <code>User-Agent</code> with your contact address, request one page at a time, and pause about a second between requests. For a whole collection’s text and metadata at once, ask us about a dataset download, and see the <%= link_to 'sitemap', '/sitemap.xml' %> for a list of every record.</p>
+
+  <h2 id="cite" class="h3 mt-4">How to cite</h2>
+  <p><strong>An item.</strong> Each record page has a <strong>Cite</strong> button with formatted citations. Include the creator, title, date, collection, “Rod Library, University of Northern Iowa” and the record’s link (or DOI, where it has one). For example:</p>
+  <p class="ps-3 border-start">Carrow, Elinor. “Minutes of the University Flood Relief Committee,” April 14, 1952. University Flood Relief Records, Special Collections &amp; University Archives, Rod Library, University of Northern Iowa. <%= base %>/catalog/uni-ms123-0001.</p>
+  <p><strong>A dataset or a search you analyzed.</strong> Cite the dataset’s DOI where it has one. Otherwise cite this site and the search you used, with the date you downloaded it:</p>
+  <p class="ps-3 border-start">Rod Library, University of Northern Iowa. <em>Digital Collections</em>, search results for “flood” (CSV), downloaded <%= l(Date.current, format: :long) %>. <%= search_csv %>.</p>
+  <p>Please tell us about work that uses the collections. It helps us decide what to digitize next.</p>
+
+  <h2 class="h3 mt-4">Questions</h2>
+  <p>For data questions, a larger download or a dataset of a collection’s text, contact <%= mail_to 'library@uni.edu' %>. For Special Collections &amp; University Archives material, contact <%= mail_to 'libarchives@uni.edu' %>.</p>
+</div>

@@ -109,6 +109,7 @@ class Record:
     abstract: str | None = None
     notes: list[str] = field(default_factory=list)
     full_text: str | None = None
+    full_text_url: str | None = None   # the plain-text OCR or transcript file, for researchers to download
     languages: list[str] = field(default_factory=list)
     collection: list[str] = field(default_factory=list)
     collection_id: str | None = None
@@ -203,6 +204,7 @@ class Record:
             "abstract_tesim": _list(self.abstract),
             "note_tesim": _list(self.notes),
             "full_text_teim": _list(self.full_text),
+            "full_text_url_ssi": safe_url(self.full_text_url),
             "date_display_ssm": _list(self.date_display),
             "date_sort_dtsi": solr_datetime(self.date_start) or solr_datetime(self.date_display),
             "year_isim": years,
