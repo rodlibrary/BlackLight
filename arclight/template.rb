@@ -18,6 +18,11 @@ gem 'blacklight', '~> 9.2'
 gem 'arclight', github: 'rodlibrary/arclight', ref: ARCLIGHT_REF
 
 after_bundle do
+  # Bootstrap 5's Sass doesn't compile with Dart Sass 2 ("Undefined operation
+  # red(...) > 0"), and cssbundling-rails installs the newest sass. Keep 1.x
+  # until Bootstrap supports Sass 2.
+  run 'yarn add sass@^1'
+
   # No logins, like the Digital Collections site (upstream's template adds
   # Devise). Set BLACKLIGHT_INSTALL_OPTIONS to add authentication later.
   generate 'blacklight:install', ENV.fetch('BLACKLIGHT_INSTALL_OPTIONS', '')

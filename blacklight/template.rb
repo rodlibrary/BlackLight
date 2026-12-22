@@ -7,6 +7,11 @@
 gem 'blacklight', '~> 9.2'
 
 after_bundle do
+  # Bootstrap 5's Sass doesn't compile with Dart Sass 2 ("Undefined operation
+  # red(...) > 0"), and cssbundling-rails installs the newest sass. Keep 1.x
+  # until Bootstrap supports Sass 2.
+  run 'yarn add sass@^1'
+
   # No logins: the site has no bookmarks or accounts, so Blacklight is installed
   # without an authentication option (neither --devise nor --authentication).
   # Set BLACKLIGHT_INSTALL_OPTIONS to add one later.

@@ -17,6 +17,8 @@ uni-scua:
     <div class="al-repository-street-address-address1">TODO: street address</div>
     <div class="al-repository-street-address-city_state_zip_country">Cedar Falls, IA, USA</div>
   visit_note: 'TODO: reading room hours and how to request materials.'
-  # thumbnail_url: an image of Rod Library, served from our own site.
+  # Required: ArcLight's repository page shows this image for every repository
+  # and fails without it. TODO: add the image to the app's public/ folder.
+  thumbnail_url: '/scua-repository.jpg'
   # request_types: add an Aeon or form-based request option here once SCUA
   # chooses one (see the commented examples in ArcLight's own repositories.yml).
