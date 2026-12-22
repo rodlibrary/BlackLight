@@ -60,7 +60,8 @@ Written when `resolve_hierarchy` is on. Only public folders appear.
 | `identifier_ssim`, `doi_ssi`, `aspace_ref_ssi` | `identifier` (`type="doi"`, `type="aspace"`) | `dc:identifier` |
 | `physical_location_ssm`, `shelf_locator_ssm` | `location` | |
 | `relation_ssm` | | `dc:relation`, `dc:source` |
-| `full_text_teim` | reserved for OCR / transcripts | |
+| `full_text_teim` | OCR / transcript text (indexed for search, not stored) | |
+| `full_text_url_ssi` | link to the OCR `.txt` or transcript `.vtt` file (digital assets: `ocr_file`, else `transcript_file`) | |
 
 ## Local metadata fragments
 

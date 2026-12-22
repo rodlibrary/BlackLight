@@ -33,6 +33,8 @@ jobs:
       run: ruby test/blacklight/metadata_export_test.rb
     - name: Unit test (digital exhibit links)
       run: ruby test/blacklight/exhibit_link_test.rb
+    - name: Unit test (rights statement names, CSV results)
+      run: ruby test/blacklight/rights_and_csv_test.rb
     - name: Unit test (finding-aids visit note links)
       run: ruby test/arclight/linked_text_test.rb
     - name: Unit test (bot protection rules, sitemaps)
@@ -91,6 +93,58 @@ jobs:
         echo "$c" | python3 -c 'import sys, xml.etree.ElementTree as ET; ET.fromstring(sys.stdin.read().strip().encode())'
         s=$(curl -fsS 'http://localhost:8983/solr/preservica/suggest?q=Okaf&suggest.build=true&wt=json')
         echo "$s"; echo "$s" | grep -qi okafor
+
+  blacklight-app:
+    # Generates the Digital Collections app from blacklight/template.rb, indexes the demo records
+    # and checks the collections-as-data features: JSON (plain values, rights), CSV downloads,
+    # the Reuse rights filter, full-text links and the For Researchers page.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+      with:
+        ruby-version: '3.3'
+    - name: Install Rails
+      run: gem install rails -v '~> 8.1.0' --no-document
+    - name: Start Solr
+      run: docker compose up -d solr
+    - name: Generate the app
+      run: bin/setup_blacklight_app "$RUNNER_TEMP/bl_app"
+    - name: Index the demo records
+      run: |
+        for i in $(seq 1 60); do curl -fs http://localhost:8983/solr/preservica/admin/ping >/dev/null && break; sleep 3; done
+        curl -fsS 'http://localhost:8983/solr/preservica/update?commit=true' \
+          -H 'Content-Type: application/json' --data-binary @samples/demo-docs.json
+    - name: Start the app
+      working-directory: ${{ runner.temp }}/bl_app
+      env:
+        SOLR_URL: http://127.0.0.1:8983/solr/preservica
+      run: |
+        bin/rails css:build
+        bin/rails server -d -p 3000
+        for i in $(seq 1 30); do curl -fs http://localhost:3000/ >/dev/null && break; sleep 2; done
+    - name: Check JSON, CSV, rights, full text and the For Researchers page
+      run: |
+        set -x
+        base=http://localhost:3000
+        curl -fsS "$base/catalog.json?q=flood" > search.json
+        python3 test/ci/check_collections_data.py search.json
+        curl -fsS "$base/catalog/preservica-a0000000-0000-4000-8000-000000000002.json" > record.json
+        python3 test/ci/check_collections_data.py --record record.json
+        curl -fsS "$base/catalog.csv?q=flood" > results.csv
+        python3 test/ci/check_collections_data.py --csv results.csv
+        curl -fsS "$base/catalog?q=flood" | grep -q 'Download CSV'
+        curl -fsS "$base/catalog?q=flood" | grep -q 'Reuse rights'
+        curl -fsS "$base/catalog/preservica-a0000000-0000-4000-8000-000000000002" | grep -q 'No Copyright - United States'
+        curl -fsS "$base/catalog/preservica-a0000000-0000-4000-8000-000000000001" | grep -q 'Download the full text'
+        curl -fsS "$base/researchers" | grep -q 'Search results and records as JSON'
+        curl -fsS "$base/researchers" | grep -q "catalog.json?q=flood"
+    - name: Show the Rails log
+      if: failure()
+      working-directory: ${{ runner.temp }}/bl_app
+      run: grep -E -A25 'Error|Exception' log/development.log | head -150 || tail -n 150 log/development.log
 
   arclight-app:
     # Generates the finding-aids app from arclight/template.rb, indexes the

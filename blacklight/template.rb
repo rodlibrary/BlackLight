@@ -5,6 +5,8 @@
 # extensions the upstream demo template installs.
 
 gem 'blacklight', '~> 9.2'
+# CSV search results (SearchResultsCsv); csv left Ruby's default gems in 3.4.
+gem 'csv'
 
 after_bundle do
   # Bootstrap 5's Sass doesn't compile with Dart Sass 2 ("Undefined operation

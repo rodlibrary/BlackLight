@@ -13,6 +13,12 @@ en:
       all_collections:
         one: 'See the collection'
         other: 'See all %{count} collections'
+    data:
+      csv_link: 'Download CSV'
+      full_text_link: 'Download the full text (plain text)'
+    researchers:
+      nav: 'For Researchers'
+      title: 'For Researchers'
     about:
       nav: 'About'
       title: 'About Digital Collections'

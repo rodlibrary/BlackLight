@@ -126,6 +126,7 @@ def to_record(row: dict, settings: dict, source: str, files_dir: Path, batch_pre
         abstract=row.get("abstract") or None,
         notes=_split(row.get("note")),
         full_text="\n".join(full_text) or None,
+        full_text_url=_media_url(base, batch_prefix, row.get("ocr_file") or row.get("transcript_file")),
         languages=_split(row.get("language")),
         collection=[row["collection_title"]] if row.get("collection_title") else [],
         collection_id=row.get("collection_id") or None,
