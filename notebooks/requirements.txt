@@ -1,7 +1,7 @@
 # For the starter notebook. Then: python -m spacy download en_core_web_sm
 pandas>=2.2
-requests>=2.32
-nltk>=3.9
+requests>=2.33.0
+nltk>=3.10.4
 matplotlib>=3.9
 spacy>=3.8
-jupyterlab>=4
+jupyterlab>=4.6.4
