@@ -41,6 +41,9 @@ sanitized HTML).
   (`mods_download`, `dc_download` in `config.yaml`): the public record as an XML file at
   `/catalog/<id>.mods` or `/catalog/<id>.dc`, and a page of search results as one
   `<modsCollection>` at `/catalog.mods?q=...`. Records without MODS get the Dublin Core button only
+- **Journal articles** from Rod Library's Janeway journals (optional, `python -m ingest janeway`):
+  each journal is a collection, each article an item with a "Read the article" button, and
+  item pages list the articles that cite them under **Cited in**
 - Advanced search (/advanced), linked beside the search bar: one box per search field, plus checkbox limits. Citations and autocomplete from Blacklight. There are no logins, bookmarks or search history: the site has no user accounts.
 
 ## Repository layout
@@ -59,6 +62,8 @@ ingest/                     Python ingest package (python -m ingest)
     harvest.py              public checks and Record building
   s3assets.py               digital assets in S3, from MODS CSV batches
   omeka/exhibits.py         links to Omeka S digital exhibits
+  janeway/harvest.py        Janeway journal articles over OAI-PMH (JATS)
+  janeway/citations.py      "Cited in" index from Janeway's Collection Sources feed
   archivesspace/            published EAD export for the finding-aids app (python -m ingest.archivesspace)
 metadata-kit/               MODS CSV spec, template, validator and sample batches
 config.example.yaml         settings (copy to config.yaml)
@@ -84,7 +89,7 @@ bin/install_shared_overlay  copies shared/ into an app (called by both setup scr
 docs/bot-traffic.md         limiting bot traffic: in the apps, on the campus VMs and on AWS
 samples/ead/                an invented finding aid for testing the ArcLight app
 docs/arclight.md            finding aids: setup, ArchivesSpace export, indexing, upgrades
-samples/demo-docs.json      seven invented records for trying the interface
+samples/demo-docs.json      nine invented records for trying the interface (one a Janeway article)
 docs/solr-fields.md         field profile
 docs/accessibility.md       WCAG 2.1 AA checks, fixes and what still needs testing
 tests/                      pytest suite (no network or Solr needed)
@@ -155,6 +160,8 @@ python -m ingest run                                  # full harvest
 python -m ingest run --incremental                    # only changes since the last successful run
 python -m ingest assets --dry-run                     # S3 digital assets: validate and map the MODS CSV batches
 python -m ingest assets                               # index them (source_ssi: digital_assets)
+python -m ingest janeway --dry-run --backup-dir data  # Janeway journals: harvest and map the articles
+python -m ingest janeway                              # index them (source_ssi: janeway)
 ```
 
 A sensible schedule: `--incremental` nightly (or hourly) and a full run weekly.
@@ -183,6 +190,27 @@ public address of the access copies (CloudFront). `python -m ingest assets` vali
 first and indexes nothing from a batch with errors; rows whose `access_status` isn't `public`
 are skipped, OCR and transcript text become searchable, and VTT files are offered as captions.
 Each run is a full run of the digital assets, and its sweep removes only `digital_assets` records.
+
+#### Janeway journals
+
+Rod Library's journals are published in Janeway ([rodlibrary/Janeway](https://github.com/rodlibrary/Janeway)).
+Set `janeway.oai_url` in `config.yaml` to its OAI-PMH address (`https://<janeway address>/api/oai/`)
+and run `python -m ingest janeway`. It harvests published articles as JATS, which carries the
+article address, authors, abstract, keywords, licence and DOI. Each journal becomes a top-level
+collection (`janeway-<code>`) and each article an item in it (`janeway-<code>-<id>`). Record pages
+hand readers off to the article with "Read the article". Janeway doesn't report deletions, so
+every run is a full run, and its sweep removes only `janeway` records.
+
+Janeway's Collection Sources plugin lets editors list the Digital Collections items an article
+cites, and publishes them as a feed. Turn that into "Cited in" links on item and collection
+pages before the Preservica harvest:
+
+```shell
+python -m ingest.janeway.citations https://<janeway address>/plugins/collection-sources/feed.json --out citations.json
+```
+
+and set `preservica.citation_links_url` to the file (or a URL where it's published). Items are
+matched by the Preservica reference in their Digital Collections or IIIF manifest address.
 
 ### 4. Finding aids (optional)
 

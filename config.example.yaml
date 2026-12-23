@@ -118,6 +118,12 @@ preservica:
   # pages list the exhibits that use their items. Leave empty to skip.
   exhibit_links_url: ""
 
+  # Journal articles that cite each record (Janeway's Collection Sources plugin): the index written by
+  #   python -m ingest.janeway.citations https://<janeway>/plugins/collection-sources/feed.json --out citations.json
+  # (a file or URL). Item pages then list the articles under "Cited in", and collection pages list
+  # the articles that cite their items. Leave empty to skip.
+  citation_links_url: ""
+
   # Text datasets (python -m corpus, see corpus/README.md) published for whole collections. Each
   # collection page then offers the download and the DOI. folder = the Preservica folder reference.
   datasets: []
@@ -143,3 +149,15 @@ digital_assets:
   media_base_url: "${MEDIA_BASE_URL:-}"       # public base URL of the access copies (CloudFront)
   validate: true
   max_delete_fraction: 0.2
+
+# Janeway journals (optional): published articles from Rod Library's Janeway site, harvested over
+# OAI-PMH (JATS). Each journal becomes a top-level collection and each article an item in it, with
+# a "Read the article" hand-off to the journal site. Index them with:  python -m ingest janeway
+# Janeway doesn't report deletions, so every run is a full run and its sweep removes only
+# janeway records that are no longer published.
+# janeway:
+#   oai_url: "https://<janeway address>/api/oai/"
+#   label: "Rod Library journals"
+#   journals: []                  # journal codes to include, e.g. ["ijs"]; empty = every journal
+#   journal_collections: true     # a collection record per journal
+#   max_delete_fraction: 0.2

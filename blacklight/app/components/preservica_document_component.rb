@@ -2,7 +2,7 @@
 
 # Record page (config.show.document_component): Blacklight's document component
 # with breadcrumbs above the title, for folders the collection's contents, links to
-# the digital exhibits (Omeka S) that feature the record, and metadata downloads (MODS, Dublin Core) for records that have them.
+# the digital exhibits (Omeka S) that feature the record, the journal articles (Janeway) that cite it, and metadata downloads (MODS, Dublin Core) for records that have them.
 class PreservicaDocumentComponent < Blacklight::DocumentComponent
   def before_render
     unless header
@@ -25,6 +25,12 @@ class PreservicaDocumentComponent < Blacklight::DocumentComponent
     if exhibits.render?
       with_metadata_section do
         render exhibits
+      end
+    end
+    cited_in = CitedInComponent.new(document: @document)
+    if cited_in.render?
+      with_metadata_section do
+        render cited_in
       end
     end
     metadata_download = MetadataDownloadComponent.new(document: @document)
