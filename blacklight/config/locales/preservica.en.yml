@@ -7,7 +7,7 @@ en:
   preservica:
     home:
       heading: 'Explore Digital Collections'
-      intro: 'Search and browse the digitized and born-digital collections preserved in our Preservica repository.'
+      intro: 'Search the digitized and born-digital collections preserved by Rod Library.'
       collections: 'Collections'
       browse_all: 'Browse all'
       all_collections:
