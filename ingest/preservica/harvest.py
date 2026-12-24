@@ -85,9 +85,9 @@ def load_manifest_index(location: str | None) -> set[str] | None:
     return refs
 
 
-def load_exhibit_links(location: str | None) -> dict[str, list[dict]]:
-    """Preservica ref -> Omeka S exhibits that feature it, from the index written by
-    ingest/omeka/exhibits.py (a URL or a file). Empty when none is configured or it can't be read."""
+def _load_link_index(location: str | None, key: str, what: str) -> dict[str, list[dict]]:
+    """Preservica ref -> links, from an index file or URL shaped {key: {ref: [{"title", "url"}]}}.
+    Empty when none is configured or it can't be read: the records still index without the links."""
     if not location:
         return {}
     try:
@@ -100,13 +100,24 @@ def load_exhibit_links(location: str | None) -> dict[str, list[dict]]:
         else:
             with open(location, encoding="utf-8") as fh:
                 data = json.load(fh)
-        links = {str(k).lower(): list(v) for k, v in (data.get("exhibits") or {}).items()}
+        links = {str(k).lower(): list(v) for k, v in (data.get(key) or {}).items()}
     except Exception as exc:
-        # The records still index; they just don't link to exhibits this run.
-        log.warning("couldn't read the exhibit links %s (%s); no exhibit links this run", location, exc)
+        log.warning("couldn't read the %s %s (%s); no %s this run", what, location, exc, what)
         return {}
-    log.info("exhibit links: %d records", len(links))
+    log.info("%s: %d records", what, len(links))
     return links
+
+
+def load_exhibit_links(location: str | None) -> dict[str, list[dict]]:
+    """Preservica ref -> Omeka S exhibits that feature it, from the index written by
+    ingest/omeka/exhibits.py (a URL or a file)."""
+    return _load_link_index(location, "exhibits", "exhibit links")
+
+
+def load_citation_links(location: str | None) -> dict[str, list[dict]]:
+    """Preservica ref -> journal articles that cite it, from the index written by
+    ingest/janeway/citations.py (a URL or a file)."""
+    return _load_link_index(location, "citations", "citation links")
 
 
 def dataset_links(entries: list[dict]) -> dict[str, dict]:
@@ -160,6 +171,8 @@ class Harvester:
         self.iiif_refs = load_manifest_index(settings.get("iiif_manifest_index_url")) if self.iiif else None
         # Digital exhibits (Omeka S) that feature each record; optional.
         self.exhibit_links = load_exhibit_links(settings.get("exhibit_links_url"))
+        # Journal articles (Janeway) that cite each record; optional.
+        self.citation_links = load_citation_links(settings.get("citation_links_url"))
         # Text datasets (python -m corpus) published for whole collections, shown on their pages.
         self.datasets = dataset_links(settings.get("datasets") or [])
         if self.local and not self.hierarchy:
@@ -340,6 +353,7 @@ class Harvester:
             doi=next(iter(ids.get("doi", [])), None),
             aspace_ref=next(iter(aspace), None),
             exhibits=self.exhibit_links.get(ref.lower(), []),
+            citations=self.citation_links.get(ref.lower(), []),
             physical_location=f["physical_location"],
             shelf_locator=f["shelf_locator"],
             url=landing,

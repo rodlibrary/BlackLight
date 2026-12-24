@@ -1,4 +1,4 @@
-"""Command line: python -m ingest [--config FILE] {check,run,assets} ..."""
+"""Command line: python -m ingest [--config FILE] {check,run,assets,janeway} ..."""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ import logging
 import sys
 from pathlib import Path
 
-from .config import ASSETS_SOURCE, load_config
+from .config import ASSETS_SOURCE, JANEWAY_SOURCE, load_config
 from .core import Deletion, RecordError
 from .solr import SolrWriter
 
@@ -151,6 +151,47 @@ def run_assets(cfg: dict, *, dry_run: bool = False, backup_dir: Path | None = No
     return summary
 
 
+def run_janeway(cfg: dict, *, dry_run: bool = False, backup_dir: Path | None = None,
+                allow_large_delete: bool = False, sweep: bool = True, solr=None, fetch=None) -> dict:
+    """Index the Janeway journals' published articles over OAI-PMH. Always a full run: Janeway
+    doesn't report deletions, so the sweep removes articles that are no longer published."""
+    from .janeway.harvest import harvest
+
+    settings = cfg.get("janeway")
+    if not settings:
+        raise ValueError("config.yaml has no janeway section")
+    if not settings.get("oai_url") and fetch is None:
+        raise ValueError("janeway.oai_url is not set")
+    started = _now()
+    run_id = f"{JANEWAY_SOURCE}-{started.strftime('%Y%m%dT%H%M%SZ')}"
+    if solr is None and not dry_run:
+        import pysolr
+        solr = pysolr.Solr(cfg["solr_url"], timeout=120)
+    writer = SolrWriter(solr, batch_size=int(settings.get("batch_size", 500)), dry_run=dry_run)
+    docs, rejected = [], 0
+    for item in harvest(settings, fetch=fetch):
+        try:
+            doc = item.to_solr(run_id)
+        except RecordError as e:
+            rejected += 1
+            log.warning("skipped: %s", e)
+            continue
+        writer.add([doc])
+        if backup_dir:
+            docs.append(doc)
+    do_sweep = sweep and not rejected_too_many(rejected, writer.added)
+    swept = writer.finish(JANEWAY_SOURCE, run_id, sweep=do_sweep,
+                          max_delete_fraction=float(settings.get("max_delete_fraction", 0.2)),
+                          allow_large_delete=allow_large_delete)
+    if backup_dir:
+        backup_dir.mkdir(parents=True, exist_ok=True)
+        out = backup_dir / f"{run_id}.json"
+        out.write_text(json.dumps(docs, ensure_ascii=False, indent=2), encoding="utf-8")
+    summary = {"run_id": run_id, "indexed": writer.added, "swept": swept, "rejected": rejected, "dry_run": dry_run}
+    log.info("done: %s", summary)
+    return summary
+
+
 def check(cfg: dict, client=None) -> int:
     """Log in, call Identify, and list the metadata formats one asset carries."""
     from .preservica import PreservicaClient
@@ -184,7 +225,7 @@ def check(cfg: dict, client=None) -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         prog="python -m ingest",
-        description="Harvest Preservica and the S3 digital assets into the Blacklight Solr index.",
+        description="Harvest Preservica, the S3 digital assets and the Janeway journals into the Blacklight Solr index.",
     )
     ap.add_argument("--config", default="config.yaml", help="config file (default: config.yaml)")
     ap.add_argument("-v", "--verbose", action="store_true")
@@ -204,6 +245,12 @@ def main(argv=None) -> int:
     a.add_argument("--no-sweep", action="store_true", help="don't remove records missing from the batches")
     a.add_argument("--allow-large-delete", action="store_true",
                    help="allow the sweep to remove more than max_delete_fraction of the digital assets")
+    j = sub.add_parser("janeway", help="index the Janeway journals' published articles over OAI-PMH")
+    j.add_argument("--dry-run", action="store_true", help="harvest and map, but don't write to Solr")
+    j.add_argument("--backup-dir", type=Path, help="also write the Solr documents to this folder as JSON")
+    j.add_argument("--no-sweep", action="store_true", help="don't remove articles missing from the harvest")
+    j.add_argument("--allow-large-delete", action="store_true",
+                   help="allow the sweep to remove more than max_delete_fraction of the journal records")
     args = ap.parse_args(argv)
 
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
@@ -212,6 +259,10 @@ def main(argv=None) -> int:
     try:
         if args.cmd == "check":
             return check(cfg)
+        if args.cmd == "janeway":
+            run_janeway(cfg, dry_run=args.dry_run, backup_dir=args.backup_dir,
+                        allow_large_delete=args.allow_large_delete, sweep=not args.no_sweep)
+            return 0
         if args.cmd == "assets":
             run_assets(cfg, dry_run=args.dry_run, backup_dir=args.backup_dir,
                        allow_large_delete=args.allow_large_delete, sweep=not args.no_sweep)

@@ -120,6 +120,7 @@ class Record:
     doi: str | None = None
     aspace_ref: str | None = None
     exhibits: list[dict] = field(default_factory=list)   # Omeka S exhibits: {"title", "url"}
+    citations: list[dict] = field(default_factory=list)  # journal articles citing it (Janeway): {"title", "url"}
     physical_location: str | None = None
     shelf_locator: str | None = None
     url: str | None = None             # public landing page (e.g. Preservica Universal Access)
@@ -219,6 +220,8 @@ class Record:
             "aspace_ref_ssi": _one(self.aspace_ref),
             # "Title|URL", one per digital exhibit (Omeka S) that features this record.
             "exhibit_ssim": exhibit_values(self.exhibits),
+            # "Title|URL", one per published journal article (Janeway) that cites this record.
+            "cited_in_ssim": exhibit_values(self.citations),
             "physical_location_ssm": _list(self.physical_location),
             "shelf_locator_ssm": _list(self.shelf_locator),
             "url_ssi": safe_url(self.url),

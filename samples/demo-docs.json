@@ -253,7 +253,10 @@
     ],
     "has_coordinates_bsi": true,
     "dc_xml_ss": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<oai_dc:dc xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:oai_dc=\"http://www.openarchives.org/OAI/2.0/oai_dc/\"><dc:title>Sandbagging on Main Street</dc:title><dc:creator>Daily Herald</dc:creator><dc:subject>Floods</dc:subject><dc:subject>Volunteers</dc:subject><dc:description>A crowd fills sandbags.</dc:description><dc:date>1952-04-14</dc:date></oai_dc:dc>\n",
-    "iiif_manifest_ssi": "https://iiif.example.edu/manifests/a0000000-0000-4000-8000-000000000002.json"
+    "iiif_manifest_ssi": "https://iiif.example.edu/manifests/a0000000-0000-4000-8000-000000000002.json",
+    "cited_in_ssim": [
+      "Sandbags and Solidarity: Campus Volunteers on Main Street, 1952|https://journals.example.edu/jch/article/id/12/"
+    ]
   },
   {
     "id": "preservica-f0000000-0000-4000-8000-000000000003",
@@ -391,5 +394,127 @@
       "Grace Okafor remembers sandbagging the river bank with her classmates during the 1952 flood."
     ],
     "full_text_url_ssi": "https://media.example.edu/demo/a0000000-0000-4000-8000-000000000001.txt"
+  },
+  {
+    "id": "janeway-jch-12",
+    "source_ssi": "janeway",
+    "source_ssim": [
+      "Rod Library journals"
+    ],
+    "entity_type_ssi": "asset",
+    "entity_type_ssim": [
+      "Item"
+    ],
+    "parent_id_ssi": "janeway-jch",
+    "ancestor_ids_ssim": [
+      "janeway-jch"
+    ],
+    "ancestor_titles_ssm": [
+      "Journal of Campus History (demo)"
+    ],
+    "depth_isi": 1,
+    "resource_type_ssim": [
+      "text"
+    ],
+    "title_tesim": [
+      "Sandbags and Solidarity: Campus Volunteers on Main Street, 1952"
+    ],
+    "title_ssort": "Sandbags and Solidarity: Campus Volunteers on Main Street, 1952",
+    "creator_tesim": [
+      "Example, Avery"
+    ],
+    "creator_ssim": [
+      "Example, Avery"
+    ],
+    "creator_ssort": "Example, Avery",
+    "publisher_ssim": [
+      "Rod Library"
+    ],
+    "genre_ssim": [
+      "Journal article",
+      "Research Articles"
+    ],
+    "subject_tesim": [
+      "volunteers",
+      "campus history"
+    ],
+    "subject_ssim": [
+      "volunteers",
+      "campus history"
+    ],
+    "abstract_tesim": [
+      "An invented demo article: how students and staff organised volunteer crews along Main Street in 1952, read through photographs in University Archives."
+    ],
+    "note_tesim": [
+      "Journal of Campus History (demo), vol. 3, no. 2 (2026)"
+    ],
+    "date_display_ssm": [
+      "2026-12-01"
+    ],
+    "date_sort_dtsi": "2026-12-01T00:00:00Z",
+    "year_isim": [
+      2026
+    ],
+    "language_ssim": [
+      "English"
+    ],
+    "collection_ssim": [
+      "Journal of Campus History (demo)"
+    ],
+    "collection_id_ssi": "janeway-jch",
+    "rights_uri_ssi": "https://creativecommons.org/licenses/by/4.0/",
+    "rights_note_ssm": [
+      "Copyright: © 2026 The Author(s)",
+      "CC BY 4.0"
+    ],
+    "access_status_ssi": "public",
+    "identifier_ssim": [
+      "0000-0000",
+      "10.5072/jch.12"
+    ],
+    "doi_ssi": "10.5072/jch.12",
+    "url_ssi": "https://journals.example.edu/jch/article/id/12/",
+    "has_thumbnail_bsi": false,
+    "has_coordinates_bsi": false,
+    "file_format_ssim": [
+      "text/html"
+    ],
+    "metadata_format_ssi": "jats",
+    "ingest_run_ssi": "demo"
+  },
+  {
+    "id": "janeway-jch",
+    "source_ssi": "janeway",
+    "source_ssim": [
+      "Rod Library journals"
+    ],
+    "entity_type_ssi": "folder",
+    "entity_type_ssim": [
+      "Collection"
+    ],
+    "depth_isi": 0,
+    "resource_type_ssim": [
+      "text"
+    ],
+    "title_tesim": [
+      "Journal of Campus History (demo)"
+    ],
+    "title_ssort": "Journal of Campus History (demo)",
+    "genre_ssim": [
+      "Journal"
+    ],
+    "abstract_tesim": [
+      "Articles published in Journal of Campus History (demo), a Rod Library journal (1 in this index)."
+    ],
+    "collection_ssim": [
+      "Journal of Campus History (demo)"
+    ],
+    "collection_id_ssi": "janeway-jch",
+    "access_status_ssi": "public",
+    "url_ssi": "https://journals.example.edu/jch/",
+    "has_thumbnail_bsi": false,
+    "has_coordinates_bsi": false,
+    "metadata_format_ssi": "jats",
+    "ingest_run_ssi": "demo"
   }
 ]

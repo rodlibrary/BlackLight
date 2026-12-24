@@ -1,0 +1,14 @@
+<section class="cited-in my-4" aria-labelledby="<%= heading_id %>">
+  <h2 id="<%= heading_id %>" class="h5"><%= t('preservica.cited_in.heading') %></h2>
+  <p class="small text-body-secondary mb-2"><%= t(folder? ? 'preservica.cited_in.collection_intro' : 'preservica.cited_in.item_intro') %></p>
+  <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+    <% links.each do |link| %>
+      <li>
+        <%= helpers.new_tab_link_to link.title, link.url, class: 'fw-semibold' %>
+        <% if folder? && link.count %>
+          <span class="small text-body-secondary">· <%= t('preservica.cited_in.items_cited', count: link.count) %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>

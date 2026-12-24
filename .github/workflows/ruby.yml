@@ -97,7 +97,8 @@ jobs:
   blacklight-app:
     # Generates the Digital Collections app from blacklight/template.rb, indexes the demo records
     # and checks the collections-as-data features: JSON (plain values, rights), CSV downloads,
-    # the Reuse rights filter, full-text links and the For Researchers page.
+    # the Reuse rights filter, full-text links and the For Researchers page, plus the Janeway
+    # article hand-off and "Cited in".
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -125,7 +126,7 @@ jobs:
         bin/rails css:build
         bin/rails server -d -p 3000
         for i in $(seq 1 30); do curl -fs http://localhost:3000/ >/dev/null && break; sleep 2; done
-    - name: Check JSON, CSV, rights, full text and the For Researchers page
+    - name: Check JSON, CSV, rights, full text, the For Researchers page and Janeway records
       run: |
         set -x
         base=http://localhost:3000
@@ -145,6 +146,13 @@ jobs:
         curl -fsS "$base/catalog/preservica-f0000000-0000-4000-8000-000000000002" | grep -q '10.5072/zenodo.42'
         curl -fsS "$base/researchers" | grep -q 'Search results and records as JSON'
         curl -fsS "$base/researchers" | grep -q "catalog.json?q=flood"
+        # Janeway: an article hands off to the journal site, the journal is a collection, and the
+        # item it cites lists it under "Cited in".
+        curl -fsS "$base/catalog/janeway-jch-12" | grep -q 'Read the article'
+        curl -fsS "$base/catalog/janeway-jch" | grep -q 'Go to the journal'
+        curl -fsS "$base/catalog/preservica-a0000000-0000-4000-8000-000000000002" | grep -q 'Cited in'
+        curl -fsS "$base/catalog/preservica-a0000000-0000-4000-8000-000000000002" | grep -q 'Sandbags and Solidarity'
+        curl -fsS "$base/" | grep -q 'Journal of Campus History (demo)'
     - name: Show the Rails log
       if: failure()
       working-directory: ${{ runner.temp }}/bl_app

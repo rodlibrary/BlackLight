@@ -29,6 +29,7 @@ DEFAULTS = {
     "iiif_manifest_url_template": "",
     "iiif_manifest_index_url": "",
     "exhibit_links_url": "",
+    "citation_links_url": "",
     "georeference_url_template": "",
     "local_metadata": [],
     "max_delete_fraction": 0.2,
@@ -47,6 +48,18 @@ ASSET_DEFAULTS = {
 }
 
 ASSETS_SOURCE = "digital_assets"
+
+JANEWAY_DEFAULTS = {
+    "oai_url": "",
+    "label": "Rod Library journals",
+    "journals": [],               # journal codes to include; empty = every journal
+    "journal_collections": True,  # a collection record per journal
+    "max_delete_fraction": 0.2,
+    "batch_size": 500,
+    "request_delay": 0.0,
+}
+
+JANEWAY_SOURCE = "janeway"
 
 
 def _expand(value):
@@ -70,7 +83,8 @@ def _expand(value):
 def load_config(path: str | Path) -> dict:
     """The whole configuration with ${VAR} expanded and defaults filled in.
 
-    Returns {"solr_url", "source", "base_dir", "state_dir", "preservica": {...}, "digital_assets": {...} or None}.
+    Returns {"solr_url", "source", "base_dir", "state_dir", "preservica": {...},
+    "digital_assets": {...} or None, "janeway": {...} or None}.
     """
     path = Path(path)
     with path.open(encoding="utf-8") as f:
@@ -89,9 +103,14 @@ def load_config(path: str | Path) -> dict:
     assets = raw.get("digital_assets")
     if assets is not None and not isinstance(assets, dict):
         raise ValueError(f"{path}: digital_assets must be a section")
+    janeway = raw.get("janeway")
+    if janeway is not None and not isinstance(janeway, dict):
+        raise ValueError(f"{path}: janeway must be a section")
     return {
         # Digital assets in S3 (MODS CSV batches), optional: see ingest/s3assets.py.
         "digital_assets": {**ASSET_DEFAULTS, **_expand(assets)} if assets else None,
+        # Janeway journal articles over OAI-PMH, optional: see ingest/janeway/harvest.py.
+        "janeway": {**JANEWAY_DEFAULTS, **_expand(janeway)} if janeway else None,
         "solr_url": _expand(raw.get("solr_url", "${SOLR_URL:-http://127.0.0.1:8983/solr/preservica}")),
         # Machine name stamped on every record (source_ssi) and used for ids.
         "source": str(raw.get("source", "preservica")),

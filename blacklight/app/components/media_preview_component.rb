@@ -35,9 +35,19 @@ class MediaPreviewComponent < Blacklight::Component
     @document['entity_type_ssi'] == 'folder'
   end
 
+  # Journal articles and journals (Janeway) hand off to the journal site, not Preservica.
+  def journal?
+    @document['source_ssi'] == 'janeway'
+  end
+
   # Wording lives in config/locales/preservica.en.yml.
   def handoff_text(key)
-    helpers.t("preservica.handoff.#{folder? ? 'folder' : 'item'}.#{key}")
+    kind = if journal?
+             folder? ? 'journal' : 'article'
+           else
+             folder? ? 'folder' : 'item'
+           end
+    helpers.t("preservica.handoff.#{kind}.#{key}")
   end
 
   # Universal Viewer, Mirador or another viewer that takes the manifest URL at

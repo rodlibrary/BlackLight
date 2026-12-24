@@ -74,6 +74,13 @@ en:
       contact_heading: 'Contact us'
       contact_text: 'Questions about the collections or an item? Email us at'
       viewing_text: 'Use Digital Collections to search and browse. To view or download an item, choose Open in Preservica on its page. The item opens in a new tab in Preservica, the library’s digital preservation system. Items and collections also have Download metadata buttons, which save the description as an XML file in MODS or Dublin Core.'
+    cited_in:
+      heading: 'Cited in'
+      item_intro: 'Journal articles that cite or discuss this item.'
+      collection_intro: 'Journal articles that cite this collection or items from it.'
+      items_cited:
+        one: '1 item from this collection'
+        other: '%{count} items from this collection'
     exhibits:
       heading: 'Digital exhibits'
       item_intro: 'This item is featured in these online exhibits.'
@@ -116,6 +123,14 @@ en:
         heading: 'View this collection in Preservica'
         text: 'Browse the files in this collection in Preservica, the library’s digital preservation system.'
         button: 'Open in Preservica'
+      article:
+        heading: 'Read this article'
+        text: 'The full article is published open access on Rod Library’s journal site.'
+        button: 'Read the article'
+      journal:
+        heading: 'Visit this journal'
+        text: 'Read the journal’s current issue, past issues and submission guidelines on Rod Library’s journal site.'
+        button: 'Go to the journal'
     # Record pages (items and collections): MetadataDownloadComponent, one button per stored format.
     metadata_download:
       heading: 'Metadata'

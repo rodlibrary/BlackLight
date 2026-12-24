@@ -11,6 +11,21 @@ sites do, how they are set up, or what they depend on.
 
 ### Added
 
+- Janeway journal articles in Digital Collections search (digital humanities roadmap, step 1a).
+  `python -m ingest janeway` harvests published articles from Janeway's OAI-PMH endpoint as
+  JATS. Each journal becomes a top-level collection (`janeway-<code>`) and each article an item
+  in it (`janeway-<code>-<id>`), with authors, abstract, keywords, licence, DOI and a citation
+  note. Every run is a full run; its sweep removes only `janeway` records. Settings are in a
+  new `janeway` section of `config.yaml`.
+- Article and journal pages hand readers off to the journal site ("Read the article", "Go to
+  the journal") instead of Preservica.
+- **Cited in** on item and collection pages (step 1b): the journal articles that cite a record.
+  `python -m ingest.janeway.citations` reads the feed from Janeway's Collection Sources plugin
+  (rodlibrary/Janeway) and writes an index; the Preservica harvest reads it from
+  `citation_links_url` into `cited_in_ssim`.
+- Two demo records (a demo journal and article), a "Cited in" link on a demo item, and CI
+  checks for the hand-off and "Cited in".
+
 - Prototype screenshots 13–17 for collections as data: the For Researchers
   page, the CSV download, a collection's Download as data box, and the item
   page's Use as data box (IIIF manifest, full text, record formats). The
